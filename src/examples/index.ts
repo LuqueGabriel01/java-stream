@@ -14,6 +14,13 @@ export const examples = {
       .filter('n -> n % 2 == 0', (n: Value) => (n as number) % 2 === 0)
       .map('n -> n * 10', (n: Value) => (n as number) * 10),
   },
+  // Lección de Predicate: dos filter encadenados ≡ filter(largo.and(empiezaPorM)).
+  'two-filters': {
+    title: 'filter → filter → toList',
+    pipeline: SimStream.of('Ana', 'Luis', 'Marta', 'Mo')
+      .filter('s -> s.length() > 3', (s: Value) => String(s).length > 3)
+      .filter('s -> s.startsWith("M")', (s: Value) => String(s).startsWith('M')),
+  },
 } as const;
 
 export type ExampleId = keyof typeof examples;

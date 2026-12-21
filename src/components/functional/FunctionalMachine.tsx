@@ -7,6 +7,8 @@ export interface MachineSlot {
   readonly value: string | null;
   /** Cambia para relanzar la animación de la ficha. */
   readonly animationKey?: string | number;
+  /** `negative` resalta un resultado como `false` (borde rojo discontinuo). */
+  readonly tone?: 'default' | 'negative';
 }
 
 interface Props {
@@ -36,7 +38,10 @@ function Slot({ slot }: { slot: MachineSlot }) {
       {slot.value === null ? (
         <span className={styles.slotEmpty}>—</span>
       ) : (
-        <span className={styles.slotValue} key={slot.animationKey}>
+        <span
+          className={slot.tone === 'negative' ? `${styles.slotValue} ${styles.slotNegative}` : styles.slotValue}
+          key={slot.animationKey}
+        >
           {slot.value}
         </span>
       )}

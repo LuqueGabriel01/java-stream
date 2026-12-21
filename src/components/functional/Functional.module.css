@@ -32,7 +32,7 @@
 
 @media (min-width: 48rem) {
   .choices {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   }
 }
 
@@ -470,4 +470,122 @@
   font-variant-ligatures: none;
   font-size: 0.85rem;
   overflow-wrap: anywhere;
+}
+
+/* ---------- Predicate ---------- */
+.slotNegative {
+  border-color: var(--danger);
+  border-style: dashed;
+  background: rgb(255 123 123 / 0.1);
+}
+
+.inputPicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.inputPicker legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.inputPicker button {
+  font: inherit;
+  font-family: var(--font-mono);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  min-height: 2.75rem;
+  min-width: 4.5rem;
+  padding: 0 var(--space-4);
+  cursor: pointer;
+}
+
+.inputPicker button:hover {
+  border-color: var(--text-muted);
+}
+
+.inputPicker button[aria-pressed='true'] {
+  border-color: var(--info);
+  box-shadow: 0 0 0 1px var(--info);
+  background: rgb(76 201 240 / 0.12);
+}
+
+.evalSteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.875rem;
+}
+
+.evalSteps li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.stepSkipped {
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+}
+
+.true {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.false {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.stepSkipped > span:first-child {
+  text-decoration: line-through;
+}
+
+.skippedLabel {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+}
+
+.truthTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.truthTable th,
+.truthTable td {
+  text-align: left;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.truthTable th {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.truthTable td:first-child {
+  font-family: var(--font-mono);
+}
+
+.tableCaption {
+  text-align: left;
 }

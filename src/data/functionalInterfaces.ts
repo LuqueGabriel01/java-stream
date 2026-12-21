@@ -11,7 +11,7 @@ export interface FunctionalInterfaceLesson {
 export const functionalInterfaces: readonly FunctionalInterfaceLesson[] = [
   { slug: 'supplier', name: 'Supplier<T>', method: 'T get()', takes: 'Nada', returns: 'Un T', available: true },
   { slug: 'consumer', name: 'Consumer<T>', method: 'void accept(T t)', takes: 'Un T', returns: 'Nada', available: true },
-  { slug: 'predicate', name: 'Predicate<T>', method: 'boolean test(T t)', takes: 'Un T', returns: 'boolean', available: false },
+  { slug: 'predicate', name: 'Predicate<T>', method: 'boolean test(T t)', takes: 'Un T', returns: 'boolean', available: true },
   { slug: 'function', name: 'Function<T, R>', method: 'R apply(T t)', takes: 'Un T', returns: 'Un R', available: false },
   {
     slug: 'binary-operator',

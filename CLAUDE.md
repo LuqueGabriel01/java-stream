@@ -49,18 +49,20 @@ src/
       supplier.ts          Ejemplos de Supplier como funciones de paso puras: calls(n) → salidas
       optionalFallback.ts  orElse vs orElseGet (evaluación de argumentos en Java)
       consumer.ts          Consumer: efectos sobre un "mundo" inmutable (consola + lista), andThen
+      predicate.ts         Predicate componible (leaf/and/or/negate) con registro de cortocircuito
     *.test.ts      Tests
-  examples/      Pipelines predefinidos (contienen lambdas)
+  examples/      Pipelines predefinidos para PipelinePlayer (contienen lambdas): filter-map-toList, two-filters
   data/          Datos estáticos (catálogo de lecciones de interfaces funcionales)
   components/    Componentes React (solo presentación)
     pipeline/      Visor paso a paso (PipelinePlayer + usePlayer)
     functional/    FunctionalMachine (entra → caja → sale, REUTILIZABLE para todas las interfaces)
                    + islas por lección (SupplierPlayground, OptionalFallbackDemo,
-                     ConsumerPlayground, ConsumerStreamDemo)
+                     ConsumerPlayground, ConsumerStreamDemo, PredicatePlayground)
+                   Las lecciones pueden reutilizar PipelinePlayer con un exampleId propio.
     LessonPager.astro  Anterior / siguiente lección (lee data/functionalInterfaces.ts)
   layouts/       BaseLayout.astro (cabecera, nav, skip link, pie)
   pages/         Rutas Astro
-    interfaces-funcionales/  index + una página por interfaz (supplier.astro, consumer.astro)
+    interfaces-funcionales/  index + una página por interfaz (supplier, consumer, predicate)
   styles/
     global.css     Tokens de diseño y estilos base
     lesson.css     Estilos comunes de páginas de lección, todo bajo `.lesson` con selectores `>`
@@ -87,11 +89,12 @@ y pinta `snapshotAt(trace, step)`. Reproducir, pausar y retroceder no recalculan
 
 ### Lecciones de interfaces funcionales
 
-Patrón a seguir para Predicate, Function y BinaryOperator (ver Supplier y Consumer como referencia):
+Patrón a seguir para Function y BinaryOperator (ver Supplier, Consumer y Predicate como referencia):
 
 1. Motor en `src/engine/functional/<interfaz>.ts`: ejemplos deterministas con lambda en texto Java + función
    pura que simula el comportamiento. Tests en `*.test.ts`.
-2. Visual con `FunctionalMachine` (pasar `inputs` y `output`; `output={null}` = `void`, con `voidText`).
+2. Visual con `FunctionalMachine` (pasar `inputs` y `output`; `output={null}` = `void`, con `voidText`;
+   `tone: 'negative'` en un slot para resultados tipo `false`).
 3. Página `src/pages/interfaces-funcionales/<slug>.astro`: importar `styles/lesson.css`, `<article class="lesson">`,
    firma, animación, uso dentro de un stream (con el motor real si aplica), dónde se usa, `<LessonPager slug>`.
 4. Marcar `available: true` en `src/data/functionalInterfaces.ts`.
@@ -137,7 +140,8 @@ Si se añade una operación, documentar aquí su equivalente en el JDK y testear
 - [ ] **Fase 3:** Interfaces funcionales con animación entrada → salida.
   - [x] Supplier (+ orElse vs orElseGet)
   - [x] Consumer (+ peek/forEach en el motor, mala práctica forEach → lista)
-  - [ ] Predicate · [ ] Function · [ ] BinaryOperator
+  - [x] Predicate (+ and/or con cortocircuito, filter en PipelinePlayer, Predicate.not)
+  - [ ] Function · [ ] BinaryOperator
 - [ ] **Fase 4:** Visor de pipeline con más ejemplos (sorted, limit, cortocircuito).
 - [ ] **Fase 5:** Playground para encadenar operaciones predefinidas.
 - [ ] Ajustar estilo a las imágenes de `referencias/` (aún no aportadas). Inspiración: protocol-explorer-alpha.vercel.app (no copiar).
