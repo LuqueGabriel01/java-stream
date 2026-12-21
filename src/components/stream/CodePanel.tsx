@@ -1,5 +1,5 @@
 import type { CodeLine, StageIndex } from '@/engine/stream';
-import styles from './PipelinePlayer.module.css';
+import styles from './CodePanel.module.css';
 
 interface Props {
   lines: readonly CodeLine[];

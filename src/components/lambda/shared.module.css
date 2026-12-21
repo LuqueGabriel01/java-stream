@@ -1,0 +1,62 @@
+/* Estilos comunes de components/lambda (los usan: LambdaDesugar, LambdaQuiz, CaptureDemo, MethodRefCards). */
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
+.caption {
+  margin: 0 0 var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.code {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.code code {
+  animation: fade var(--anim) ease-out both;
+}
+
+.code del {
+  color: var(--danger);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  background: rgb(255 123 123 / 0.12);
+}
+
+.code ins {
+  color: var(--success);
+  text-decoration: none;
+  font-weight: 700;
+  background: rgb(61 220 151 / 0.15);
+  border-bottom: 2px solid var(--success);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .code {
+      font-size: 0.8rem;
+      padding-inline: var(--space-3);
+  }
+}

@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { SimStream, printedLines, type Value } from '@/engine/stream';
-import styles from './Functional.module.css';
+import ui from './shared.module.css';
+import styles from './Consumer.module.css';
 
 const PEEK = 's -> System.out.println("peek: " + s)';
 const FILTER = 's -> s.length() > 3';
@@ -31,9 +32,9 @@ export default function ConsumerStreamDemo() {
   ];
 
   return (
-    <div className={styles.playground}>
-      <div className={styles.actions}>
-        <label htmlFor={toggleId} className={styles.toggle}>
+    <div className={ui.playground}>
+      <div className={ui.actions}>
+        <label htmlFor={toggleId} className={ui.toggle}>
           <input
             id={toggleId}
             type="checkbox"
@@ -44,13 +45,13 @@ export default function ConsumerStreamDemo() {
         </label>
       </div>
 
-      <div className={styles.columns}>
-        <figure className={styles.codeFigure}>
-          <figcaption className={styles.caption}>Código Java</figcaption>
+      <div className={ui.columns}>
+        <figure className={ui.codeFigure}>
+          <figcaption className={ui.caption}>Código Java</figcaption>
           <pre tabIndex={0} aria-label="Código Java del stream">
             <code>
               {code.map((line, i) => (
-                <span key={i} className={styles.line}>
+                <span key={i} className={ui.line}>
                   {line}
                   {'\n'}
                 </span>
@@ -60,14 +61,14 @@ export default function ConsumerStreamDemo() {
         </figure>
 
         <div className={styles.effectPanel}>
-          <p className={styles.caption}>Consola</p>
+          <p className={ui.caption}>Consola</p>
           {printed.length === 0 ? (
             <p className={styles.effectEmpty}>
               (vacía) Sin operación terminal el stream no se ejecuta, así que el Consumer de <code>peek</code> nunca se
               llama.
             </p>
           ) : (
-            <ol className={styles.console}>
+            <ol className={ui.console}>
               {printed.map((line, i) => (
                 <li key={i}>{line}</li>
               ))}
@@ -77,7 +78,7 @@ export default function ConsumerStreamDemo() {
       </div>
 
       {withTerminal ? (
-        <p className={styles.note}>
+        <p className={ui.note}>
           Fíjate en el orden: <code>peek: Luis</code> va seguido de <code>forEach: Luis</code> antes de que aparezca{' '}
           <code>Marta</code>. Cada nombre recorre todo el pipeline antes de que entre el siguiente. <code>Ana</code> no
           pasa el filtro, así que solo aparece en <code>peek</code>.

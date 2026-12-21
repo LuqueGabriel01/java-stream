@@ -6,7 +6,8 @@ import {
   type PredicateExampleId,
 } from '@/engine/functional/predicate';
 import { FunctionalMachine } from './FunctionalMachine';
-import styles from './Functional.module.css';
+import ui from './shared.module.css';
+import styles from './PredicatePlayground.module.css';
 
 const ORDER: readonly PredicateExampleId[] = ['lambda', 'and', 'or', 'negate'];
 
@@ -36,11 +37,11 @@ export default function PredicatePlayground() {
   const rows = PREDICATE_INPUTS.filter((v) => tested.includes(v));
 
   return (
-    <div className={styles.playground}>
-      <fieldset className={styles.choices}>
+    <div className={ui.playground}>
+      <fieldset className={ui.choices}>
         <legend>Elige un Predicate</legend>
         {ORDER.map((id) => (
-          <label key={id} className={styles.choice}>
+          <label key={id} className={ui.choice}>
             <input type="radio" name={groupName} value={id} checked={exampleId === id} onChange={() => choose(id)} />
             <span>
               <strong>{predicateExamples[id].title}</strong>
@@ -50,7 +51,7 @@ export default function PredicatePlayground() {
         ))}
       </fieldset>
 
-      <fieldset className={styles.inputPicker}>
+      <fieldset className={ui.inputPicker}>
         <legend>
           Llama a <code>{example.variable}.test(…)</code> con:
         </legend>
@@ -81,40 +82,40 @@ export default function PredicatePlayground() {
         active={evaluation !== null}
       />
 
-      <div className={styles.columns}>
-        <div className={styles.historyBox}>
-          <p className={styles.caption}>Qué se ha evaluado</p>
+      <div className={ui.columns}>
+        <div className={ui.historyBox}>
+          <p className={ui.caption}>Qué se ha evaluado</p>
           {evaluation ? (
-            <ol className={styles.evalSteps}>
+            <ol className={ui.evalSteps}>
               {evaluation.steps.map((step, i) => (
                 <li key={`${exampleId}-${input}-${i}`} className={step.outcome === 'skipped' ? styles.stepSkipped : undefined}>
                   <span>{step.code}</span>
                   {step.outcome === 'skipped' ? (
                     <span className={styles.skippedLabel}>no se evalúa (cortocircuito)</span>
                   ) : (
-                    <span className={step.outcome ? styles.true : styles.false}>→ {String(step.outcome)}</span>
+                    <span className={step.outcome ? ui.true : ui.false}>→ {String(step.outcome)}</span>
                   )}
                 </li>
               ))}
             </ol>
           ) : (
-            <p className={styles.muted}>Elige un valor para llamar a test().</p>
+            <p className={ui.muted}>Elige un valor para llamar a test().</p>
           )}
-          <p className={styles.note}>{example.note}</p>
+          <p className={ui.note}>{example.note}</p>
         </div>
 
-        <figure className={styles.codeFigure}>
-          <figcaption className={styles.caption}>Código Java</figcaption>
+        <figure className={ui.codeFigure}>
+          <figcaption className={ui.caption}>Código Java</figcaption>
           <pre tabIndex={0} aria-label="Código Java del ejemplo">
             <code>
               {lines.map((line, i) => (
                 <span
                   key={`${exampleId}-${i}`}
-                  className={i === lines.length - 1 && input !== null ? `${styles.line} ${styles.lineActive}` : styles.line}
+                  className={i === lines.length - 1 && input !== null ? `${ui.line} ${ui.lineActive}` : ui.line}
                 >
                   {line}
                   {i === lines.length - 1 && evaluation ? (
-                    <span className={styles.comment}>{`  // ${evaluation.result}`}</span>
+                    <span className={ui.comment}>{`  // ${evaluation.result}`}</span>
                   ) : null}
                   {'\n'}
                 </span>
@@ -125,9 +126,9 @@ export default function PredicatePlayground() {
       </div>
 
       {rows.length > 0 ? (
-        <div className={styles.historyBox}>
+        <div className={ui.historyBox}>
           <table className={styles.truthTable}>
-            <caption className={`${styles.caption} ${styles.tableCaption}`}>
+            <caption className={`${ui.caption} ${styles.tableCaption}`}>
               Valores probados con {example.variable}
             </caption>
             <thead>
@@ -145,7 +146,7 @@ export default function PredicatePlayground() {
                 return (
                   <tr key={value}>
                     <td>"{value}"</td>
-                    <td className={ev.result ? styles.true : styles.false}>{String(ev.result)}</td>
+                    <td className={ev.result ? ui.true : ui.false}>{String(ev.result)}</td>
                     <td>
                       {run} de {tests.length}
                       {run < tests.length ? ' (cortocircuito)' : ''}

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { isCorrect, quizItems, score } from '@/engine/lambda/lambdaContent';
 import { InlineCode } from '@/components/common/InlineCode';
-import styles from './Lambda.module.css';
+import ui from './shared.module.css';
+import styles from './LambdaQuiz.module.css';
 
 /** Test "¿compila?": verificado contra javac con `npm run verify:java`. */
 export default function LambdaQuiz() {
@@ -17,7 +18,7 @@ export default function LambdaQuiz() {
   }
 
   return (
-    <section className={styles.panel} aria-label="Test: ¿compila?">
+    <section className={ui.panel} aria-label="Test: ¿compila?">
       <p className={styles.score}>
         {result.answered === 0
           ? `${result.total} lambdas. ¿Cuáles compilan?`

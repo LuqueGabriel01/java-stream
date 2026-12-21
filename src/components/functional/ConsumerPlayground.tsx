@@ -6,7 +6,8 @@ import {
   type ConsumerExampleId,
 } from '@/engine/functional/consumer';
 import { FunctionalMachine } from './FunctionalMachine';
-import styles from './Functional.module.css';
+import ui from './shared.module.css';
+import styles from './Consumer.module.css';
 
 const ORDER: readonly ConsumerExampleId[] = ['print', 'addToList', 'andThen'];
 
@@ -30,11 +31,11 @@ export default function ConsumerPlayground() {
   const lines = [...example.setup, example.declaration, ...calls.map((c) => c.callCode)];
 
   return (
-    <div className={styles.playground}>
-      <fieldset className={styles.choices}>
+    <div className={ui.playground}>
+      <fieldset className={ui.choices}>
         <legend>Elige un Consumer</legend>
         {ORDER.map((id) => (
-          <label key={id} className={styles.choice}>
+          <label key={id} className={ui.choice}>
             <input type="radio" name={groupName} value={id} checked={exampleId === id} onChange={() => choose(id)} />
             <span>
               <strong>{consumerExamples[id].title}</strong>
@@ -60,10 +61,10 @@ export default function ConsumerPlayground() {
         active={count > 0}
       />
 
-      <div className={styles.actions}>
+      <div className={ui.actions}>
         <button
           type="button"
-          className={styles.primary}
+          className={ui.primary}
           onClick={() => setCount((c) => Math.min(c + 1, CONSUMER_INPUTS.length))}
           disabled={!nextInput}
         >
@@ -81,15 +82,15 @@ export default function ConsumerPlayground() {
       </div>
 
       <section aria-label="Efectos secundarios">
-        <p className={styles.caption}>Efectos secundarios: lo único observable de un Consumer</p>
+        <p className={ui.caption}>Efectos secundarios: lo único observable de un Consumer</p>
         <div className={styles.effects}>
           {example.touches.console ? (
             <div className={styles.effectPanel}>
-              <p className={styles.caption}>Consola</p>
+              <p className={ui.caption}>Consola</p>
               {world.console.length === 0 ? (
                 <p className={styles.effectEmpty}>(vacía)</p>
               ) : (
-                <ol className={styles.console}>
+                <ol className={ui.console}>
                   {world.console.map((line, i) => (
                     <li key={`${exampleId}-${i}`} className={i === world.console.length - 1 ? styles.fresh : undefined}>
                       {line}
@@ -101,7 +102,7 @@ export default function ConsumerPlayground() {
           ) : null}
           {example.touches.list ? (
             <div className={styles.effectPanel}>
-              <p className={styles.caption}>
+              <p className={ui.caption}>
                 Lista externa <code>invitados</code>
               </p>
               <p className={styles.listValue} key={`${exampleId}-${count}`}>
@@ -114,15 +115,15 @@ export default function ConsumerPlayground() {
         </div>
       </section>
 
-      <div className={styles.columns}>
-        <figure className={styles.codeFigure}>
-          <figcaption className={styles.caption}>Código Java</figcaption>
+      <div className={ui.columns}>
+        <figure className={ui.codeFigure}>
+          <figcaption className={ui.caption}>Código Java</figcaption>
           <pre tabIndex={0} aria-label="Código Java del ejemplo">
             <code>
               {lines.map((line, i) => (
                 <span
                   key={`${exampleId}-${i}`}
-                  className={i === lines.length - 1 && count > 0 ? `${styles.line} ${styles.lineActive}` : styles.line}
+                  className={i === lines.length - 1 && count > 0 ? `${ui.line} ${ui.lineActive}` : ui.line}
                 >
                   {line}
                   {'\n'}
@@ -132,8 +133,8 @@ export default function ConsumerPlayground() {
           </pre>
         </figure>
 
-        <div className={styles.historyBox}>
-          <p className={styles.caption}>Qué ha hecho la última llamada</p>
+        <div className={ui.historyBox}>
+          <p className={ui.caption}>Qué ha hecho la última llamada</p>
           {last ? (
             <ol className={styles.effectSteps}>
               {last.effects.map((e, i) => (
@@ -141,11 +142,11 @@ export default function ConsumerPlayground() {
               ))}
             </ol>
           ) : (
-            <p className={styles.muted}>
+            <p className={ui.muted}>
               Declarar el Consumer no hace nada. Pulsa el botón para llamar a <code>accept()</code>.
             </p>
           )}
-          <p className={styles.note}>{example.note}</p>
+          <p className={ui.note}>{example.note}</p>
         </div>
       </div>
 

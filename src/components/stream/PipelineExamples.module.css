@@ -1,0 +1,60 @@
+/* Estilos de PipelineExamples. */
+
+.examples {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.variants {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 48rem) {
+  .variants {
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}
+
+.variants legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.variant {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.variant:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.variant input {
+  margin-top: 0.3rem;
+  accent-color: var(--accent);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.variant span {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.variant code {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}

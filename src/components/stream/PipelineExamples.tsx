@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import PipelinePlayer from './PipelinePlayer';
 import type { ExampleId, ExampleVariant } from '@/data/streamExamples';
-import styles from './PipelinePlayer.module.css';
+import styles from './PipelineExamples.module.css';
 
 interface Props {
   /** Solo datos serializables: Astro puede pasarlos como props a la isla. */

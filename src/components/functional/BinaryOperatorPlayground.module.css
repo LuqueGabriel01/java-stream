@@ -1,0 +1,6 @@
+/* Estilos de BinaryOperatorPlayground. Lo común del área está en shared.module.css. */
+
+.propertyTitle {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+}

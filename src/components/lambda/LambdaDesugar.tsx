@@ -1,7 +1,8 @@
 import { Fragment, useState, type KeyboardEvent } from 'react';
 import { codeAt, predicateDesugaring, renderStep } from '@/engine/lambda/desugar';
 import { InlineCode } from '@/components/common/InlineCode';
-import styles from './Lambda.module.css';
+import ui from './shared.module.css';
+import styles from './LambdaDesugar.module.css';
 
 const d = predicateDesugaring;
 const LAST = d.steps.length - 1;
@@ -28,7 +29,7 @@ export default function LambdaDesugar() {
   }
 
   return (
-    <section className={styles.panel} aria-label="De clase anónima a lambda" onKeyDown={onKeyDown}>
+    <section className={ui.panel} aria-label="De clase anónima a lambda" onKeyDown={onKeyDown}>
       <ol className={styles.stepper} aria-label="Pasos">
         {d.steps.map((s, i) => (
           <li key={s.title}>
@@ -45,7 +46,7 @@ export default function LambdaDesugar() {
         ))}
       </ol>
 
-      <pre className={styles.code} tabIndex={0} aria-label={`Código del paso ${step + 1}`}>
+      <pre className={ui.code} tabIndex={0} aria-label={`Código del paso ${step + 1}`}>
         <code key={step}>
           {fragments.map((f, i) => {
             if (f.state === 'kept' || f.text.trim() === '') return <span key={i}>{f.text}</span>;

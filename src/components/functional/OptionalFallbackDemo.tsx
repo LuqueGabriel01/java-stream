@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { runFallback, type FallbackMethod } from '@/engine/functional/optionalFallback';
-import styles from './Functional.module.css';
+import ui from './shared.module.css';
+import styles from './OptionalFallbackDemo.module.css';
 
 const METHODS: readonly FallbackMethod[] = ['orElse', 'orElseGet'];
 
@@ -10,9 +11,9 @@ export default function OptionalFallbackDemo() {
   const toggleId = useId();
 
   return (
-    <div className={styles.playground}>
-      <div className={styles.actions}>
-        <label htmlFor={toggleId} className={styles.toggle}>
+    <div className={ui.playground}>
+      <div className={ui.actions}>
+        <label htmlFor={toggleId} className={ui.toggle}>
           <input id={toggleId} type="checkbox" checked={present} onChange={(e) => setPresent(e.target.checked)} />
           El Optional tiene valor
         </label>
@@ -21,7 +22,7 @@ export default function OptionalFallbackDemo() {
         </code>
       </div>
 
-      <div className={styles.columns}>
+      <div className={ui.columns}>
         {METHODS.map((method) => {
           const run = runFallback(method, present);
           const wasted = run.defaultComputed && !run.defaultUsed;
@@ -33,8 +34,8 @@ export default function OptionalFallbackDemo() {
               <pre>
                 <code>{run.code}</code>
               </pre>
-              <p className={styles.caption}>Consola</p>
-              <ol className={styles.console}>
+              <p className={ui.caption}>Consola</p>
+              <ol className={ui.console}>
                 {run.log.map((line, i) => (
                   <li key={`${present}-${i}`}>{line}</li>
                 ))}

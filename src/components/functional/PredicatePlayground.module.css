@@ -1,0 +1,42 @@
+/* Estilos de PredicatePlayground. Lo común del área está en shared.module.css. */
+
+.stepSkipped {
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+}
+
+.stepSkipped > span:first-child {
+  text-decoration: line-through;
+}
+
+.skippedLabel {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+}
+
+.truthTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.truthTable th,
+.truthTable td {
+  text-align: left;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.truthTable th {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.truthTable td:first-child {
+  font-family: var(--font-mono);
+}
+
+.tableCaption {
+  text-align: left;
+}

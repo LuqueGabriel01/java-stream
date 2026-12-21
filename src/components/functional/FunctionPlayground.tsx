@@ -7,7 +7,8 @@ import {
   type FunctionExampleId,
 } from '@/engine/functional/function';
 import { FunctionalMachine } from './FunctionalMachine';
-import styles from './Functional.module.css';
+import ui from './shared.module.css';
+import styles from './FunctionPlayground.module.css';
 
 const ORDER: readonly FunctionExampleId[] = ['length', 'andThen', 'compose', 'types'];
 
@@ -32,11 +33,11 @@ export default function FunctionPlayground() {
   const lines = [...example.setup, example.declaration, ...(input === null ? [] : [applyCallCode(example, input)])];
 
   return (
-    <div className={styles.playground}>
-      <fieldset className={styles.choices}>
+    <div className={ui.playground}>
+      <fieldset className={ui.choices}>
         <legend>Elige una Function</legend>
         {ORDER.map((id) => (
-          <label key={id} className={styles.choice}>
+          <label key={id} className={ui.choice}>
             <input type="radio" name={groupName} value={id} checked={exampleId === id} onChange={() => choose(id)} />
             <span>
               <strong>{functionExamples[id].title}</strong>
@@ -46,7 +47,7 @@ export default function FunctionPlayground() {
         ))}
       </fieldset>
 
-      <fieldset className={styles.inputPicker}>
+      <fieldset className={ui.inputPicker}>
         <legend>
           Llama a <code>{example.variable}.apply(…)</code> con:
         </legend>
@@ -76,8 +77,8 @@ export default function FunctionPlayground() {
         active={application !== null}
       />
 
-      <div className={styles.historyBox}>
-        <p className={styles.caption}>Cómo se calcula (orden real de ejecución)</p>
+      <div className={ui.historyBox}>
+        <p className={ui.caption}>Cómo se calcula (orden real de ejecución)</p>
         {application && input !== null ? (
           <ol className={styles.chain} aria-label="Cadena de aplicación">
             <li className={styles.chainValue}>{formatFnValue(input)}</li>
@@ -95,30 +96,30 @@ export default function FunctionPlayground() {
             ))}
           </ol>
         ) : (
-          <p className={styles.muted}>Elige un valor para llamar a apply().</p>
+          <p className={ui.muted}>Elige un valor para llamar a apply().</p>
         )}
         {isOrderExample && input !== null ? (
-          <p className={styles.identity}>
+          <p className={ui.identity}>
             Compáralo con el mismo valor: <code>{example.implementation}</code> →{' '}
             <strong>{application ? formatFnValue(application.result) : ''}</strong>, pero{' '}
             <code>{other.implementation}</code> → <strong>{formatFnValue(other.fn.apply(input).result)}</strong>
           </p>
         ) : null}
-        <p className={styles.note}>{example.note}</p>
+        <p className={ui.note}>{example.note}</p>
       </div>
 
-      <figure className={styles.codeFigure}>
-        <figcaption className={styles.caption}>Código Java</figcaption>
+      <figure className={ui.codeFigure}>
+        <figcaption className={ui.caption}>Código Java</figcaption>
         <pre tabIndex={0} aria-label="Código Java del ejemplo">
           <code>
             {lines.map((line, i) => (
               <span
                 key={`${exampleId}-${i}`}
-                className={i === lines.length - 1 && input !== null ? `${styles.line} ${styles.lineActive}` : styles.line}
+                className={i === lines.length - 1 && input !== null ? `${ui.line} ${ui.lineActive}` : ui.line}
               >
                 {line}
                 {i === lines.length - 1 && application ? (
-                  <span className={styles.comment}>{`  // ${formatFnValue(application.result)}`}</span>
+                  <span className={ui.comment}>{`  // ${formatFnValue(application.result)}`}</span>
                 ) : null}
                 {'\n'}
               </span>

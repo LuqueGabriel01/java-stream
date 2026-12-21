@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { methodRefDeclaration, methodRefKinds } from '@/engine/lambda/lambdaContent';
 import { InlineCode } from '@/components/common/InlineCode';
-import styles from './Lambda.module.css';
+import ui from './shared.module.css';
+import styles from './MethodRefCards.module.css';
 
 /** Los cuatro tipos de referencia a método, con un botón para verlos como lambda. */
 export default function MethodRefCards() {
@@ -14,7 +15,7 @@ export default function MethodRefCards() {
         return (
           <li key={ref.id} className={styles.refCard}>
             <h3>{ref.kind}</h3>
-            <pre className={styles.code} aria-live="polite">
+            <pre className={ui.code} aria-live="polite">
               <code key={String(showLambda)} className={styles.refSwap}>
                 {methodRefDeclaration(ref, showLambda)}
               </code>

@@ -1,0 +1,154 @@
+/* Estilos de FunctionalMachine. Lo común del área está en shared.module.css. */
+
+.machine {
+  display: grid;
+  gap: var(--space-2);
+  align-items: stretch;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 48rem) {
+  .machine {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr) auto minmax(0, 1fr);
+      align-items: center;
+  }
+}
+
+.side {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-height: 7rem;
+  padding: var(--space-3);
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.sideTitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.nothing {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+
+.nothingIcon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.arrow {
+  justify-self: center;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+@media (max-width: 47.99rem) {
+  .arrow {
+      transform: rotate(90deg);
+  }
+}
+
+.box {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  text-align: center;
+  padding: var(--space-4);
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--anim), box-shadow var(--anim);
+}
+
+.boxActive {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.box p {
+  margin: 0;
+}
+
+.box code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.boxName {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.boxMethod {
+  color: var(--text-muted);
+}
+
+.boxImpl {
+  overflow-wrap: anywhere;
+}
+
+.slot {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.slotLabel {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.slotEmpty {
+  color: var(--text-muted);
+}
+
+.slotValue {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: rgb(61 220 151 / 0.1);
+  animation: emerge var(--anim) ease-out both;
+}
+
+@keyframes emerge {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@media (min-width: 48rem) {
+  @keyframes emerge {
+    from {
+      opacity: 0;
+      transform: translateX(-2rem);
+    }
+  }
+}
+
+/* Lo que entra se distingue de lo que sale (azul vs verde) además de por su posición. */
+.inputSide .slotValue {
+  border-color: var(--info);
+  background: rgb(76 201 240 / 0.1);
+}
+
+.slotNegative {
+  border-color: var(--danger);
+  border-style: dashed;
+  background: rgb(255 123 123 / 0.1);
+}

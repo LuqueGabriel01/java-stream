@@ -1,0 +1,202 @@
+/* Estilos de StageLanes. */
+
+.lanes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr; /* móvil: una etapa debajo de otra */
+}
+
+@media (min-width: 40rem) {
+  .lane {
+      min-height: 9rem;
+  }
+
+  .lanes {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-template-columns: none;
+  }
+}
+
+.lane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 5rem;
+  padding: var(--space-3);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--anim), box-shadow var(--anim);
+}
+
+.laneActive {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.laneTitle {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.laneTitle code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text);
+}
+
+.laneNote {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.chip {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  min-width: 2rem;
+  text-align: center;
+  padding: 0.1rem var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.chipUnread {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.chipCollected {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.slot {
+  margin-top: auto;
+}
+
+.token {
+  display: grid;
+  gap: 0.1rem;
+  justify-items: center;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--info);
+  background: rgb(76 201 240 / 0.1);
+  animation: enter var(--anim) ease-out both;
+}
+
+.tokenValue {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.tokenPrevious {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.tokenStatus {
+  font-size: 0.8rem;
+}
+
+.token_passed,
+.token_peeked,
+.token_consumed,
+.token_collected {
+  border-color: var(--success);
+  background: rgb(61 220 151 / 0.1);
+}
+
+.token_transformed {
+  border-color: var(--accent);
+  background: rgb(245 165 36 / 0.12);
+}
+
+.token_dropped {
+  border-color: var(--danger);
+  border-style: dashed;
+  background: rgb(255 123 123 / 0.1);
+  animation: enter var(--anim) ease-out both, drop var(--anim) ease-in calc(var(--anim) * 0.8) both;
+}
+
+.token_dropped .tokenValue {
+  text-decoration: line-through;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@media (min-width: 40rem) {
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateX(-1.5rem);
+    }
+  }
+}
+
+@keyframes drop {
+  to {
+    opacity: 0.75;
+    transform: translateY(0.4rem);
+  }
+}
+
+.accumulator {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.accumulatorValue {
+  justify-self: start;
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: rgb(245 165 36 / 0.12);
+  animation: enter var(--anim) ease-out both;
+}
+
+.formula {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.85rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  animation: enter var(--anim) ease-out both;
+}
+
+.token_accumulated {
+  border-color: var(--accent);
+  background: rgb(245 165 36 / 0.12);
+}

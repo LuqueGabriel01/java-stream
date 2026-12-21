@@ -1,0 +1,141 @@
+/* Estilos de LambdaDesugar. Lo común del área está en shared.module.css. */
+
+.stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.stepDot {
+  width: 100%;
+  height: 100%;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  color: var(--text-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.stepDot:hover {
+  border-color: var(--text-muted);
+}
+
+.stepDotActive {
+  color: var(--text);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.stepNumber {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-weight: 700;
+}
+
+.stepDotActive .stepNumber {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111;
+}
+
+.legend {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.legend del {
+  color: var(--danger);
+}
+
+.legend ins {
+  color: var(--success);
+  text-decoration: none;
+  border-bottom: 2px solid var(--success);
+}
+
+.explanation {
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.explanation h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.explanation p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actions button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  cursor: pointer;
+}
+
+.actions button:hover:not(:disabled) {
+  border-color: var(--text-muted);
+}
+
+.actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.actions .primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111;
+  font-weight: 600;
+}
+
+@media (max-width: 39.99rem) {
+  .stepper {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .stepDot {
+      justify-content: center;
+      padding: var(--space-2);
+  }
+
+  /* El título sigue siendo el nombre accesible del botón; solo se oculta visualmente. */
+  .stepTitle {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+  }
+}

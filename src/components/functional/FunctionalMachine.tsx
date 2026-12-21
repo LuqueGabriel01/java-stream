@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import styles from './Functional.module.css';
+import styles from './FunctionalMachine.module.css';
 
 export interface MachineSlot {
   readonly label: string;

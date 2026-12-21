@@ -8,7 +8,8 @@ import {
   type BinaryOpExampleId,
 } from '@/engine/functional/binaryOperator';
 import { FunctionalMachine } from './FunctionalMachine';
-import styles from './Functional.module.css';
+import ui from './shared.module.css';
+import styles from './BinaryOperatorPlayground.module.css';
 
 const ORDER: readonly BinaryOpExampleId[] = ['sum', 'max', 'concat', 'subtract'];
 
@@ -35,11 +36,11 @@ export default function BinaryOperatorPlayground() {
   const key = `${exampleId}-${pairIndex}`;
 
   return (
-    <div className={styles.playground}>
-      <fieldset className={styles.choices}>
+    <div className={ui.playground}>
+      <fieldset className={ui.choices}>
         <legend>Elige un BinaryOperator</legend>
         {ORDER.map((id) => (
-          <label key={id} className={styles.choice}>
+          <label key={id} className={ui.choice}>
             <input type="radio" name={groupName} value={id} checked={exampleId === id} onChange={() => choose(id)} />
             <span>
               <strong>{binaryOpExamples[id].title}</strong>
@@ -49,7 +50,7 @@ export default function BinaryOperatorPlayground() {
         ))}
       </fieldset>
 
-      <fieldset className={styles.inputPicker}>
+      <fieldset className={ui.inputPicker}>
         <legend>
           Llama a <code>{example.variable}.apply(t1, t2)</code> con:
         </legend>
@@ -72,46 +73,46 @@ export default function BinaryOperatorPlayground() {
         active={result !== null}
       />
 
-      <div className={styles.columns}>
-        <figure className={styles.codeFigure}>
-          <figcaption className={styles.caption}>Código Java</figcaption>
+      <div className={ui.columns}>
+        <figure className={ui.codeFigure}>
+          <figcaption className={ui.caption}>Código Java</figcaption>
           <pre tabIndex={0} aria-label="Código Java del ejemplo">
             <code>
               {lines.map((line, i) => (
                 <span
                   key={`${exampleId}-${i}`}
-                  className={i === lines.length - 1 && pair ? `${styles.line} ${styles.lineActive}` : styles.line}
+                  className={i === lines.length - 1 && pair ? `${ui.line} ${ui.lineActive}` : ui.line}
                 >
                   {line}
                   {i === lines.length - 1 && result !== null ? (
-                    <span className={styles.comment}>{`  // ${formatBin(result)}`}</span>
+                    <span className={ui.comment}>{`  // ${formatBin(result)}`}</span>
                   ) : null}
                   {'\n'}
                 </span>
               ))}
             </code>
           </pre>
-          <p className={styles.note}>{example.note}</p>
+          <p className={ui.note}>{example.note}</p>
         </figure>
 
-        <section className={styles.historyBox} aria-label="Propiedades para reduce">
-          <p className={styles.caption}>¿Sirve para reduce? Propiedades</p>
+        <section className={ui.historyBox} aria-label="Propiedades para reduce">
+          <p className={ui.caption}>¿Sirve para reduce? Propiedades</p>
 
           <div>
             <p className={styles.propertyTitle}>
               Asociativa:{' '}
-              <span className={assoc.associative ? styles.true : styles.false}>
+              <span className={assoc.associative ? ui.true : ui.false}>
                 {assoc.associative ? '✓ sí' : '✗ no'}
               </span>
             </p>
-            <ul className={styles.evalSteps}>
+            <ul className={ui.evalSteps}>
               <li>
                 <span>{assoc.left.code}</span>
-                <span className={styles.true}>= {formatBin(assoc.left.value)}</span>
+                <span className={ui.true}>= {formatBin(assoc.left.value)}</span>
               </li>
               <li>
                 <span>{assoc.right.code}</span>
-                <span className={assoc.associative ? styles.true : styles.false}>= {formatBin(assoc.right.value)}</span>
+                <span className={assoc.associative ? ui.true : ui.false}>= {formatBin(assoc.right.value)}</span>
               </li>
             </ul>
           </div>
@@ -119,11 +120,11 @@ export default function BinaryOperatorPlayground() {
           <div>
             <p className={styles.propertyTitle}>
               Conmutativa:{' '}
-              <span className={comm.commutative ? styles.true : styles.muted}>
+              <span className={comm.commutative ? ui.true : ui.muted}>
                 {comm.commutative ? '✓ sí' : '✗ no'}
               </span>
             </p>
-            <ul className={styles.evalSteps}>
+            <ul className={ui.evalSteps}>
               <li>
                 <span>
                   {example.variable}({formatBin(c1)}, {formatBin(c2)})
@@ -139,7 +140,7 @@ export default function BinaryOperatorPlayground() {
             </ul>
           </div>
 
-          <p className={styles.note}>
+          <p className={ui.note}>
             {assoc.associative
               ? comm.commutative
                 ? 'Perfecta para reduce, también en paralelo.'

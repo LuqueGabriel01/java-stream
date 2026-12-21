@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import { captureScenarios } from '@/engine/lambda/lambdaContent';
 import { InlineCode } from '@/components/common/InlineCode';
-import styles from './Lambda.module.css';
+import ui from './shared.module.css';
+import styles from './CaptureDemo.module.css';
 
 /** Variables capturadas: qué compila y qué no, con el error real de javac. */
 export default function CaptureDemo() {
@@ -10,7 +11,7 @@ export default function CaptureDemo() {
   const scenario = captureScenarios.find((s) => s.id === selected) ?? captureScenarios[0]!;
 
   return (
-    <section className={styles.panel} aria-label="Variables capturadas">
+    <section className={ui.panel} aria-label="Variables capturadas">
       <fieldset className={styles.tabs}>
         <legend className="sr-only">Elige un caso</legend>
         {captureScenarios.map((s) => (
@@ -29,7 +30,7 @@ export default function CaptureDemo() {
 
       <div className={styles.columns}>
         <div>
-          <pre className={scenario.compiles ? styles.code : `${styles.code} ${styles.codeError}`}>
+          <pre className={scenario.compiles ? ui.code : `${ui.code} ${styles.codeError}`}>
             <code>{scenario.code}</code>
           </pre>
           <p className={scenario.compiles ? styles.compileOk : styles.compileError} aria-live="polite">
@@ -47,8 +48,8 @@ export default function CaptureDemo() {
           </p>
           {scenario.fix ? (
             <>
-              <p className={styles.caption}>En su lugar</p>
-              <pre className={`${styles.code} ${styles.codeOk}`}>
+              <p className={ui.caption}>En su lugar</p>
+              <pre className={`${ui.code} ${styles.codeOk}`}>
                 <code>{scenario.fix}</code>
               </pre>
             </>

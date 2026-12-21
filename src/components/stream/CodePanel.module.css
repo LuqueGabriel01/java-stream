@@ -1,0 +1,44 @@
+/* Estilos de CodePanel. */
+
+.panelTitle {
+  margin: 0 0 var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.code {
+  margin: 0;
+  min-width: 0;
+}
+
+.code pre {
+  margin: 0;
+  padding: var(--space-3) 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.codeLine {
+  display: block;
+  padding-inline: var(--space-2) var(--space-4);
+  border-left: 3px solid transparent;
+  transition: background-color var(--anim), border-color var(--anim);
+}
+
+.codeLineActive {
+  background: rgb(245 165 36 / 0.14);
+  border-left-color: var(--accent);
+}
+
+.codeMarker {
+  display: inline-block;
+  width: 1.25em;
+  color: var(--accent);
+}
