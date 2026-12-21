@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { methodRefDeclaration, methodRefKinds } from '@/engine/lambda/lambdaContent';
+import { methodRefDeclaration, methodRefKinds } from '@/engine/lambda/methodRefs';
 import { InlineCode } from '@/components/common/InlineCode';
 import ui from './shared.module.css';
 import styles from './MethodRefCards.module.css';

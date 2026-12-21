@@ -43,62 +43,86 @@ Antes de dar algo por terminado: `npm test`, `npm run build` y, si tocas `src/en
 
 ## Mapa: dónde está cada cosa
 
-El código está organizado **por área**, con el mismo nombre en cada capa:
-`engine/<área>` (lógica) ↔ `components/<área>` (React) ↔ `pages/…` (rutas). Áreas: `stream`, `functional`, `lambda`.
-Imports entre carpetas con el alias **`@/` = `src/`** (`@/engine/stream`); dentro de la misma carpeta, `./`.
-
-| Quiero tocar… | Lógica (engine) | Visual (components) | Página / datos |
-|---|---|---|---|
-| Simulación de streams (operaciones, eventos) | `engine/stream/simulate.ts`, `types.ts`, `stream.ts` (API `SimStream`) | — | — |
-| Lo que se ve en cada paso del visor | `engine/stream/snapshot.ts` | `components/stream/StageLanes.tsx` | — |
-| Código Java del visor / narración | `engine/stream/javaCode.ts`, `describe.ts` | `components/stream/CodePanel.tsx` | — |
-| Controles del visor (play, velocidad, consola) | — | `components/stream/PipelinePlayer.tsx`, `usePlayer.ts` | — |
-| Un ejemplo del visor | — | — | `data/streamExamples.ts` (+ `.test.ts`) |
-| Selector de ejemplos del visor | — | `components/stream/PipelineExamples.tsx` | — |
-| Página de una operación (filter, map…) | — | — | `data/operations.ts` → `pages/operaciones/[slug].astro` |
-| Lección de una interfaz funcional | `engine/functional/<interfaz>.ts` | `components/functional/<Interfaz>Playground.tsx` | `pages/interfaces-funcionales/<slug>.astro`, `data/functionalInterfaces.ts` |
-| Máquina entra → caja → sale | — | `components/functional/FunctionalMachine.tsx` | — |
-| Lección de lambdas | `engine/lambda/desugar.ts`, `lambdaContent.ts` | `components/lambda/*` | `pages/lambdas.astro` |
-| Esqueleto de lección (migas, paginador) | — | `components/common/LessonPager.astro` | `layouts/LessonLayout.astro` |
-| Cabecera, menú, pie | — | — | `layouts/BaseLayout.astro` |
-| Colores, espaciado, tipografía | — | — | `styles/global.css` (tokens) |
-| Estilos de las páginas de lección | — | — | `styles/lesson.css` |
-
-**Estilos:** cada componente tiene su CSS Module al lado (`X.tsx` ↔ `X.module.css`) y cada área un
-`shared.module.css` con lo común. En el componente: `import ui from './shared.module.css'` (común) e
-`import styles from './X.module.css'` (propio). Los `@keyframes` son locales a cada módulo: si un módulo
-usa una animación, debe definirla él.
-
-**Tests:** al lado del código (`*.test.ts`). Los de la simulación están por tema:
-`engine/stream/simulate.{basics,stateful,consumers,reduce}.test.ts`, con utilidades en `testUtils.ts`.
+El código está organizado **por área y, dentro, una carpeta por tema** con todo lo suyo (código, test y estilos).
+Las carpetas tienen el **mismo nombre en cada capa**: `engine/functional/predicate/` ↔ `components/functional/predicate/`.
+Imports entre carpetas con el alias **`@/` = `src/`**; dentro de la misma carpeta, `./`.
 
 ```
 src/
-  engine/                 TS puro: PROHIBIDO importar React, DOM o Astro aquí
-    stream/               Motor de streams (index.ts reexporta todo: import … from '@/engine/stream')
-    functional/           Una simulación por interfaz funcional (+ optionalFallback.ts)
-    lambda/               Lección de lambdas (verificada con javac por scripts/verify-java.mjs)
-  data/                   Contenido: catálogos de lecciones, operaciones y ejemplos del visor
+  engine/                       TS puro: PROHIBIDO importar React, DOM o Astro aquí
+    stream/
+      index.ts                  API pública del motor: el resto de la web importa de '@/engine/stream'
+      simulation/               Cómo se ejecuta un stream
+        types.ts                  Modelo: operaciones, TraceEvent, Trace, Reduction
+        stream.ts                 SimStream: API fluida (filter, map, peek, sorted, limit, toList, forEach, reduce)
+        simulate.ts               Cadena de Sinks → traza de eventos (aquí vive la fidelidad a Java)
+        tests/                    basics, stateful (sorted/limit), consumers (peek/forEach), reduce + testUtils
+      presentation/             Qué se muestra de una traza
+        snapshot.ts               Estado visual en el paso N
+        javaCode.ts               Código Java mostrado y línea a resaltar
+        describe.ts               Narración en español de cada evento
+    functional/
+      supplier/                 supplier.ts (+ optionalFallback.ts: orElse vs orElseGet)
+      consumer/  predicate/  function/  binaryOperator/       <interfaz>.ts + <interfaz>.test.ts
+    lambda/                     Un archivo por sección de la lección (verificados con javac)
+      desugar.ts                  Clase anónima → lambda paso a paso
+      forms.ts                    Formas válidas (sección "Anatomía")
+      quiz.ts                     Test "¿compila?"
+      capture.ts                  Variables capturadas (effectively final)
+      methodRefs.ts               Referencias a método
+  data/                         Contenido: catálogos de lecciones, operaciones y ejemplos del visor
   components/
-    common/               InlineCode.tsx (islas), RichText.astro (páginas), LessonPager.astro
-    stream/               Visor paso a paso
-    functional/           FunctionalMachine + una isla por lección
-    lambda/               Islas de la lección de lambdas
-  layouts/                BaseLayout.astro, LessonLayout.astro
-  pages/                  Rutas (no se pueden mover: la ruta sale de la carpeta)
-  styles/                 global.css, lesson.css
-scripts/                  check-spacing.mjs (postbuild), verify-java.mjs (npm run verify:java)
+    common/                     InlineCode.tsx (islas), RichText.astro (páginas), LessonPager.astro
+    stream/
+      player/                   PipelinePlayer.tsx (visor) y sus piezas: CodePanel, StageLanes, usePlayer
+      examples/                 PipelineExamples.tsx (visor con selector de ejemplos)
+    functional/
+      shared/                   FunctionalMachine (entra → caja → sale) + shared.module.css
+      supplier/                 SupplierPlayground + OptionalFallbackDemo
+      consumer/                 ConsumerPlayground + ConsumerStreamDemo (Consumer.module.css común a los dos)
+      predicate/  function/  binaryOperator/                   <Interfaz>Playground.tsx + .module.css
+    lambda/                     LambdaDesugar, LambdaQuiz, CaptureDemo, MethodRefCards + shared.module.css
+  layouts/                      BaseLayout.astro, LessonLayout.astro
+  pages/                        Rutas (no se pueden mover: la ruta sale de la carpeta)
+  styles/                       global.css (tokens), lesson.css
+scripts/                        check-spacing.mjs (postbuild), verify-java.mjs (npm run verify:java)
 ```
+
+| Quiero tocar… | Dónde |
+|---|---|
+| Cómo se comporta una operación de stream | `engine/stream/simulation/simulate.ts` (+ `tests/`) |
+| Añadir una operación a la API `SimStream` | `engine/stream/simulation/stream.ts` y `types.ts` |
+| Lo que se ve en cada paso del visor | `engine/stream/presentation/snapshot.ts` + `components/stream/player/StageLanes.tsx` |
+| Código Java / narración del visor | `engine/stream/presentation/javaCode.ts`, `describe.ts` + `components/stream/player/CodePanel.tsx` |
+| Controles del visor (play, velocidad, consola) | `components/stream/player/PipelinePlayer.tsx`, `usePlayer.ts` |
+| Un ejemplo del visor | `data/streamExamples.ts` (+ `.test.ts`) |
+| Página de una operación (filter, map…) | `data/operations.ts` → `pages/operaciones/[slug].astro` |
+| Lección de una interfaz funcional | `engine/functional/<interfaz>/`, `components/functional/<interfaz>/`, `pages/interfaces-funcionales/<slug>.astro` |
+| Máquina entra → caja → sale | `components/functional/shared/FunctionalMachine.tsx` |
+| Una sección de la lección de lambdas | `engine/lambda/<sección>.ts` + `components/lambda/` + `pages/lambdas.astro` |
+| Esqueleto de lección (migas, paginador) | `layouts/LessonLayout.astro`, `components/common/LessonPager.astro` |
+| Cabecera, menú, pie | `layouts/BaseLayout.astro` |
+| Colores, espaciado, tipografía | `styles/global.css` (tokens) |
+
+**Estilos:** cada componente tiene su CSS Module al lado (`X.tsx` ↔ `X.module.css`); lo común de un área va en
+su `shared.module.css`. En el componente: `import ui from '…/shared.module.css'` (común) e
+`import styles from './X.module.css'` (propio). Los `@keyframes` son locales a cada módulo: si un módulo
+usa una animación, debe definirla él.
+
+**Tests:** al lado del código (`*.test.ts`), salvo los de la simulación, que por ser muchos van en
+`engine/stream/simulation/tests/`.
 
 Flujo: `SimStream...toList()` → `Trace` (lista inmutable de eventos) → la UI solo mueve un índice `step`
 y pinta `snapshotAt(trace, step)`. Reproducir, pausar y retroceder no recalculan nada.
 
 ### Dónde va algo nuevo
 
-- Lógica o simulación → `engine/<área>/` con su `*.test.ts`. Nunca en un componente.
+- Lógica o simulación → `engine/<área>/<tema>/` con su `*.test.ts`. Nunca en un componente.
+- Componente de un tema → `components/<área>/<tema>/` (mismo nombre de carpeta que en `engine`).
 - Texto/datos de una página que se repite (operaciones, catálogos, ejemplos) → `data/`.
-- Componente usado por varias áreas → `components/common/`. Si es de un área, en su carpeta.
-- Si un archivo pasa de ~250 líneas o mezcla temas, divídelo por tema (como los tests de `simulate`).
+- Componente usado por varias áreas → `components/common/`; por varios temas de un área → `<área>/shared/`.
+- Si un archivo pasa de ~250 líneas o mezcla temas, divídelo por tema (como `engine/lambda/`).
+- Si una carpeta pasa de ~8 archivos, agrúpalos en subcarpetas por tema.
 
 ### Reglas importantes
 
@@ -111,15 +135,16 @@ y pinta `snapshotAt(trace, step)`. Reproducir, pausar y retroceder no recalculan
   (`<code>`, `<strong>`, `<em>`, `<a>`), Astro se come el espacio: termina la línea con `{' '}`. También tras
   puntuación (`Consumer.` + `<code>`). El build falla si ocurre (`check-spacing`).
 - Las islas React importan su lógica del motor; si un ejemplo de stream es fijo, se puede construir con
-  `SimStream` a nivel de módulo dentro de la isla (ver `ConsumerStreamDemo`).
+  `SimStream` a nivel de módulo dentro de la isla (ver `components/functional/consumer/ConsumerStreamDemo.tsx`).
 
 ### Lecciones de interfaces funcionales
 
 Patrón seguido por las cinco lecciones (úsalo si se añaden más interfaces, p. ej. BiFunction o UnaryOperator):
 
-1. Motor en `src/engine/functional/<interfaz>.ts`: ejemplos deterministas con lambda en texto Java + función
-   pura que simula el comportamiento. Tests en `*.test.ts`.
-2. Visual con `FunctionalMachine` (pasar `inputs` y `output`; `output={null}` = `void`, con `voidText`;
+1. Motor en `src/engine/functional/<interfaz>/<interfaz>.ts`: ejemplos deterministas con lambda en texto Java +
+   función pura que simula el comportamiento. Test al lado.
+2. Isla en `src/components/functional/<interfaz>/<Interfaz>Playground.tsx` (+ `.module.css`), usando
+   `shared/FunctionalMachine` (pasar `inputs` y `output`; `output={null}` = `void`, con `voidText`;
    `tone: 'negative'` en un slot para resultados tipo `false`).
 3. Página `src/pages/interfaces-funcionales/<slug>.astro` con `<LessonLayout section="interfaces-funcionales"
    slug="…" crumb="…">` (pone migas, `article.lesson`, `lesson.css` y paginador): firma, animación, uso dentro

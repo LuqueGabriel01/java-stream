@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isCorrect, quizItems, score } from '@/engine/lambda/lambdaContent';
+import { isCorrect, quizItems, score } from '@/engine/lambda/quiz';
 import { InlineCode } from '@/components/common/InlineCode';
 import ui from './shared.module.css';
 import styles from './LambdaQuiz.module.css';

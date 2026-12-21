@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { captureScenarios } from '@/engine/lambda/lambdaContent';
+import { captureScenarios } from '@/engine/lambda/capture';
 import { InlineCode } from '@/components/common/InlineCode';
 import ui from './shared.module.css';
 import styles from './CaptureDemo.module.css';

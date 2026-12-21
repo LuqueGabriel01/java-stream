@@ -10,13 +10,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { codeAt, predicateDesugaring } from '../src/engine/lambda/desugar.ts';
-import {
-  captureScenarios,
-  lambdaForms,
-  methodRefDeclaration,
-  methodRefKinds,
-  quizItems,
-} from '../src/engine/lambda/lambdaContent.ts';
+import { captureScenarios } from '../src/engine/lambda/capture.ts';
+import { lambdaForms } from '../src/engine/lambda/forms.ts';
+import { methodRefDeclaration, methodRefKinds } from '../src/engine/lambda/methodRefs.ts';
+import { quizItems } from '../src/engine/lambda/quiz.ts';
 
 const RELEASE = '17';
 
