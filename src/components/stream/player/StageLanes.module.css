@@ -200,3 +200,15 @@
   border-color: var(--accent);
   background: rgb(245 165 36 / 0.12);
 }
+
+/* Cuerpo del carril (dentro de <Stable>): ocupa el alto sobrante y cada capa es una columna,
+   para que la ficha (.slot, margin-top: auto) quede abajo en todas. */
+.laneBody {
+  flex: 1;
+}
+
+.laneBody > * {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

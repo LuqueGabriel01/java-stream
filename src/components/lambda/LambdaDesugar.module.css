@@ -139,3 +139,9 @@
       white-space: nowrap;
   }
 }
+
+/* Zonas <Stable>: el recuadro (código o explicación) ocupa todo el alto reservado,
+   así el espacio libre queda dentro del recuadro y no como un hueco suelto debajo. */
+.fill > * > * {
+  height: 100%;
+}

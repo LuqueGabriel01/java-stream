@@ -1,9 +1,19 @@
-import { formatReduction, formatValue, type PipelineDefinition, type Snapshot, type Token } from '@/engine/stream';
+import {
+  formatReduction,
+  formatValue,
+  type PipelineDefinition,
+  type Snapshot,
+  type StageIndex,
+  type Token,
+} from '@/engine/stream';
+import { Stable } from '@/components/common/Stable';
 import styles from './StageLanes.module.css';
 
 interface Props {
   definition: PipelineDefinition;
   snapshot: Snapshot;
+  /** Estado en cada paso de la traza: sirve para reservar el alto máximo de cada carril. */
+  allSnapshots: readonly Snapshot[];
 }
 
 const STATUS_TEXT: Record<Token['status'], string> = {
@@ -17,9 +27,81 @@ const STATUS_TEXT: Record<Token['status'], string> = {
   accumulated: '⊕ acumulado',
 };
 
-/** Carril de `reduce`: muestra el acumulador y la última llamada al BinaryOperator. */
-function ReduceLane({ snapshot }: { snapshot: Snapshot }) {
-  const { current, accumulator, step } = snapshot;
+function TokenChip({ token }: { token: Token }) {
+  return (
+    <div className={`${styles.token} ${styles[`token_${token.status}`]}`}>
+      <span className={styles.tokenValue}>
+        {token.previous ? (
+          <>
+            <span className={styles.tokenPrevious}>{formatValue(token.previous.value)}</span>
+            <span aria-hidden="true"> → </span>
+            <span className="sr-only"> se convierte en </span>
+          </>
+        ) : null}
+        {formatValue(token.item.value)}
+      </span>
+      <span className={styles.tokenStatus}>{STATUS_TEXT[token.status]}</span>
+    </div>
+  );
+}
+
+/** Ficha del elemento en curso, si está en esta etapa. `key={step}` relanza la animación al cambiar de paso. */
+function Slot({ snapshot, stage }: { snapshot: Snapshot; stage: StageIndex }) {
+  const { token, step } = snapshot;
+  return (
+    <div className={styles.slot} key={token?.stage === stage ? step : 'empty'}>
+      {token?.stage === stage ? <TokenChip token={token} /> : null}
+    </div>
+  );
+}
+
+/** Lo que identifica visualmente la ficha de una etapa (para no duplicar copias iguales). */
+function tokenKey(s: Snapshot, stage: StageIndex): string {
+  const t = s.token;
+  return t?.stage === stage ? `${t.status}:${t.item.value}:${t.previous?.value ?? ''}` : '-';
+}
+const ids = (items: readonly { id: number }[]) => items.map((i) => i.id).join(',');
+
+function SourceBody({ s, definition }: { s: Snapshot; definition: PipelineDefinition }) {
+  return (
+    <>
+      <ul className={styles.chips} aria-label="Elementos pendientes de leer">
+        {s.pending.map((item) => (
+          <li key={item.id} className={s.cancelled ? `${styles.chip} ${styles.chipUnread}` : styles.chip}>
+            {formatValue(item.value)}
+          </li>
+        ))}
+      </ul>
+      {s.cancelled && s.pending.length > 0 ? <p className={styles.laneNote}>Nunca se leerán (cortocircuito)</p> : null}
+      {s.pending.length === 0 ? (
+        <p className={styles.laneNote}>{definition.source.length === 0 ? 'Stream vacío' : 'Fuente agotada'}</p>
+      ) : null}
+      <Slot snapshot={s} stage={-1} />
+    </>
+  );
+}
+
+function OpBody({ s, stage }: { s: Snapshot; stage: StageIndex }) {
+  const buffer = s.buffers.get(stage);
+  return (
+    <>
+      {buffer ? (
+        <ul className={styles.chips} aria-label="Buffer de sorted">
+          {buffer.map((item) => (
+            <li key={item.id} className={styles.chip}>
+              {formatValue(item.value)}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <Slot snapshot={s} stage={stage} />
+    </>
+  );
+}
+
+/** Carril de `reduce`: el acumulador y la última llamada al BinaryOperator. */
+function ReduceBody({ s }: { s: Snapshot }) {
+  const { current, accumulator, step } = s;
   const reduction = current?.type === 'end' ? current.reduction : null;
   return (
     <>
@@ -48,107 +130,93 @@ function ReduceLane({ snapshot }: { snapshot: Snapshot }) {
   );
 }
 
-function TokenChip({ token, step }: { token: Token; step: number }) {
-  return (
-    // `key={step}` en el padre fuerza a React a recrear la ficha y relanzar la animación CSS.
-    <div className={`${styles.token} ${styles[`token_${token.status}`]}`} data-step={step}>
-      <span className={styles.tokenValue}>
-        {token.previous ? (
-          <>
-            <span className={styles.tokenPrevious}>{formatValue(token.previous.value)}</span>
-            <span aria-hidden="true"> → </span>
-            <span className="sr-only"> se convierte en </span>
-          </>
-        ) : null}
-        {formatValue(token.item.value)}
-      </span>
-      <span className={styles.tokenStatus}>{STATUS_TEXT[token.status]}</span>
-    </div>
-  );
+function TerminalBody({ s, definition }: { s: Snapshot; definition: PipelineDefinition }) {
+  const stage = definition.ops.length;
+  switch (definition.terminal.kind) {
+    case 'toList':
+      return (
+        <>
+          <ul className={styles.chips} aria-label="Resultado">
+            {s.collected.map((item) => (
+              <li key={item.id} className={`${styles.chip} ${styles.chipCollected}`}>
+                {formatValue(item.value)}
+              </li>
+            ))}
+          </ul>
+          {s.collected.length === 0 ? <p className={styles.laneNote}>Lista vacía</p> : null}
+        </>
+      );
+    case 'forEach':
+      return (
+        <>
+          <Slot snapshot={s} stage={stage} />
+          <p className={styles.laneNote}>Devuelve void: no hay resultado</p>
+        </>
+      );
+    case 'reduce':
+    case 'reduceOptional':
+      return <ReduceBody s={s} />;
+  }
 }
 
-/** Una columna por etapa: fuente, operaciones intermedias y terminal. */
-export function StageLanes({ definition, snapshot }: Props) {
-  const { token, step } = snapshot;
+function terminalKey(s: Snapshot, definition: PipelineDefinition): string {
+  const stage = definition.ops.length;
+  const c = s.current;
+  const formula =
+    c?.type === 'accumulate' ? `${c.before},${c.item.value},${c.after}` : c?.type === 'reduce-first' ? 'first' : '';
+  const end = c?.type === 'end' && c.reduction ? formatReduction(c.reduction) : '';
+  return `${ids(s.collected)}|${tokenKey(s, stage)}|${s.accumulator ?? ''}|${formula}|${end}`;
+}
+
+/**
+ * Una columna por etapa: fuente, operaciones intermedias y terminal.
+ * El contenido de cada carril va en un <Stable>: mide siempre lo que su estado más grande
+ * en toda la traza, para que los controles del visor no se muevan al avanzar.
+ */
+export function StageLanes({ definition, snapshot, allSnapshots }: Props) {
+  const activeStage = snapshot.token?.stage ?? null;
   const terminalStage = definition.ops.length;
-  const activeStage = token?.stage ?? null;
-  const laneClass = (stage: number) =>
-    stage === activeStage ? `${styles.lane} ${styles.laneActive}` : styles.lane;
+  const laneClass = (stage: number) => (stage === activeStage ? `${styles.lane} ${styles.laneActive}` : styles.lane);
 
   return (
     <ol className={styles.lanes} aria-label="Etapas del pipeline">
       <li className={laneClass(-1)}>
         <h3 className={styles.laneTitle}>Fuente</h3>
-        <ul className={styles.chips} aria-label="Elementos pendientes de leer">
-          {snapshot.pending.map((item) => (
-            <li key={item.id} className={snapshot.cancelled ? `${styles.chip} ${styles.chipUnread}` : styles.chip}>
-              {formatValue(item.value)}
-            </li>
-          ))}
-        </ul>
-        {snapshot.cancelled && snapshot.pending.length > 0 ? (
-          <p className={styles.laneNote}>Nunca se leerán (cortocircuito)</p>
-        ) : null}
-        {snapshot.pending.length === 0 ? (
-          <p className={styles.laneNote}>{definition.source.length === 0 ? 'Stream vacío' : 'Fuente agotada'}</p>
-        ) : null}
-        {token?.stage === -1 ? (
-          <div className={styles.slot} key={step}>
-            <TokenChip token={token} step={step} />
-          </div>
-        ) : null}
+        <Stable
+          className={styles.laneBody}
+          all={allSnapshots}
+          current={snapshot}
+          keyOf={(s) => `${ids(s.pending)}|${s.cancelled}|${tokenKey(s, -1)}`}
+          render={(s) => <SourceBody s={s} definition={definition} />}
+        />
       </li>
 
-      {definition.ops.map((op, i) => {
-        const buffer = snapshot.buffers.get(i);
-        return (
-          <li key={i} className={laneClass(i)}>
-            <h3 className={styles.laneTitle}>
-              <code>{op.code}</code>
-            </h3>
-            {buffer ? (
-              <ul className={styles.chips} aria-label="Buffer de sorted">
-                {buffer.map((item) => (
-                  <li key={item.id} className={styles.chip}>
-                    {formatValue(item.value)}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div className={styles.slot} key={token?.stage === i ? step : 'empty'}>
-              {token?.stage === i ? <TokenChip token={token} step={step} /> : null}
-            </div>
-          </li>
-        );
-      })}
+      {definition.ops.map((op, i) => (
+        <li key={i} className={laneClass(i)}>
+          <h3 className={styles.laneTitle}>
+            <code>{op.code}</code>
+          </h3>
+          <Stable
+            className={styles.laneBody}
+            all={allSnapshots}
+            current={snapshot}
+            keyOf={(s) => `${ids(s.buffers.get(i) ?? [])}|${tokenKey(s, i)}`}
+            render={(s) => <OpBody s={s} stage={i} />}
+          />
+        </li>
+      ))}
 
       <li className={laneClass(terminalStage)}>
         <h3 className={styles.laneTitle}>
           <code>{definition.terminal.code}</code>
         </h3>
-        {definition.terminal.kind === 'toList' ? (
-          <>
-            <ul className={styles.chips} aria-label="Resultado">
-              {snapshot.collected.map((item) => (
-                <li key={item.id} className={`${styles.chip} ${styles.chipCollected}`}>
-                  {formatValue(item.value)}
-                </li>
-              ))}
-            </ul>
-            {snapshot.collected.length === 0 ? <p className={styles.laneNote}>Lista vacía</p> : null}
-          </>
-        ) : definition.terminal.kind === 'forEach' ? (
-          <>
-            {token?.stage === terminalStage ? (
-              <div className={styles.slot} key={step}>
-                <TokenChip token={token} step={step} />
-              </div>
-            ) : null}
-            <p className={styles.laneNote}>Devuelve void: no hay resultado</p>
-          </>
-        ) : (
-          <ReduceLane snapshot={snapshot} />
-        )}
+        <Stable
+          className={styles.laneBody}
+          all={allSnapshots}
+          current={snapshot}
+          keyOf={(s) => terminalKey(s, definition)}
+          render={(s) => <TerminalBody s={s} definition={definition} />}
+        />
       </li>
     </ol>
   );

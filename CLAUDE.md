@@ -73,7 +73,8 @@ src/
       methodRefs.ts               Referencias a método
   data/                         Contenido: catálogos de lecciones, operaciones y ejemplos del visor
   components/
-    common/                     InlineCode.tsx (islas), RichText.astro (páginas), LessonPager.astro
+    common/                     InlineCode.tsx (islas), RichText.astro (páginas), LessonPager.astro,
+                                Stable.tsx (zona de tamaño fijo: reserva el alto del estado más grande)
     stream/
       player/                   PipelinePlayer.tsx (visor) y sus piezas: CodePanel, StageLanes, usePlayer
       examples/                 PipelineExamples.tsx (visor con selector de ejemplos)
@@ -185,6 +186,21 @@ Si se añade una operación, documentar aquí su equivalente en el JDK y testear
 - Código e identificadores en **inglés**; textos de la interfaz, comentarios y docs en **español**.
 - Componentes React en `PascalCase.tsx`, una responsabilidad por archivo.
 - Estilos: usar los tokens (`var(--…)`) de `global.css`; nada de colores sueltos.
+
+## Visores paso a paso: los controles no se mueven (obligatorio)
+
+Al pulsar «Siguiente» el botón debe seguir **exactamente en el mismo sitio** (el autor lo pidió: si se mueve,
+hay que perseguirlo con el ratón). Cualquier zona cuyo contenido cambie entre pasos (narración, carriles,
+consola, código…) va dentro de `<Stable all={todosLosEstados} current={actual} render keyOf>`
+(`components/common/Stable.tsx`), que reserva el alto de su estado más grande. Como la traza se calcula entera
+de antemano, `all` son los estados de todos los pasos (ver `PipelinePlayer`: `allSnapshots`).
+
+- Lo que va dentro de `render` no puede llevar `aria-live` ni `id` (se duplica en las copias invisibles):
+  la región `aria-live` va aparte, como `sr-only`.
+- Si el recuadro tiene fondo o borde, haz que ocupe el alto reservado (ver `.fill` en `LambdaDesugar.module.css`)
+  para que el espacio libre quede dentro y no como un hueco debajo.
+- Comprobado midiendo la posición del botón en todos los pasos de todos los ejemplos (1280 y 390 px):
+  desplazamiento 0 px. Repite esa medición si cambias un visor.
 
 ## Accesibilidad y responsive (obligatorio)
 

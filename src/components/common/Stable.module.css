@@ -1,0 +1,21 @@
+/* Estilos de Stable: todas las capas ocupan la misma celda; la celda mide lo que la mayor. */
+
+.stable {
+  display: grid;
+  min-width: 0;
+}
+
+.stable > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.ghost {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.layer {
+  /* La capa visible va encima de las copias invisibles. */
+  position: relative;
+}

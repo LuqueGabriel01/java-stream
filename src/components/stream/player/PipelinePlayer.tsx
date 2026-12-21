@@ -1,6 +1,7 @@
 import { useId, useMemo, type KeyboardEvent } from 'react';
-import { describeEvent, snapshotAt, stageOfEvent, toJavaLines } from '@/engine/stream';
+import { describeEvent, snapshotAt, stageOfEvent, toJavaLines, type Snapshot } from '@/engine/stream';
 import { examples, type ExampleId } from '@/data/streamExamples';
+import { Stable } from '@/components/common/Stable';
 import { CodePanel } from './CodePanel';
 import { StageLanes } from './StageLanes';
 import { SPEEDS, usePlayer } from './usePlayer';
@@ -20,7 +21,12 @@ export default function PipelinePlayer({ exampleId }: Props) {
   const trace = useMemo(() => example.run(), [example]);
   const lines = useMemo(() => toJavaLines(trace), [trace]);
   const player = usePlayer(trace.events.length);
-  const snapshot = snapshotAt(trace, player.step);
+  // Estado en cada paso: las zonas <Stable> reservan el alto del mayor para que los botones no se muevan.
+  const allSnapshots = useMemo(
+    () => Array.from({ length: trace.events.length + 1 }, (_, step) => snapshotAt(trace, step)),
+    [trace],
+  );
+  const snapshot = allSnapshots[player.step] ?? snapshotAt(trace, player.step);
   const terminalStage = trace.definition.ops.length;
   const speedId = useId();
 
@@ -28,9 +34,11 @@ export default function PipelinePlayer({ exampleId }: Props) {
   // Panel de consola solo si algún Consumer imprime (peek / forEach).
   const printsToConsole = trace.events.some((e) => e.type === 'peek' || e.type === 'consume');
   const printedNow = snapshot.current?.type === 'peek' || snapshot.current?.type === 'consume';
-  const narration = snapshot.current
-    ? describeEvent(snapshot.current, trace.definition)
-    : 'Pulsa «Reproducir» o «Siguiente». Todavía no ha ocurrido nada: sin operación terminal, un stream no hace ningún trabajo.';
+  const narrate = (s: Snapshot) =>
+    s.current
+      ? describeEvent(s.current, trace.definition)
+      : 'Pulsa «Reproducir» o «Siguiente». Todavía no ha ocurrido nada: sin operación terminal, un stream no hace ningún trabajo.';
+  const narration = narrate(snapshot);
 
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (e.target instanceof HTMLSelectElement) return;
@@ -49,29 +57,46 @@ export default function PipelinePlayer({ exampleId }: Props) {
         <CodePanel lines={lines} activeStage={activeStage} />
         <div className={styles.narration}>
           <p className={styles.panelTitle}>Qué está pasando</p>
+          {/* Copias invisibles de todas las narraciones: el recuadro mide lo que la más larga. */}
+          <Stable
+            all={allSnapshots}
+            current={snapshot}
+            keyOf={narrate}
+            render={(s) => <p className={styles.narrationText}>{narrate(s)}</p>}
+          />
           {/* Mientras se reproduce solo se anuncia al pausar, para no saturar el lector de pantalla. */}
-          <p aria-live={player.playing ? 'off' : 'polite'} aria-atomic="true" className={styles.narrationText}>
+          <p aria-live={player.playing ? 'off' : 'polite'} aria-atomic="true" className="sr-only">
             {narration}
           </p>
         </div>
       </div>
 
-      <StageLanes definition={trace.definition} snapshot={snapshot} />
+      <StageLanes definition={trace.definition} snapshot={snapshot} allSnapshots={allSnapshots} />
 
       {printsToConsole ? (
         <div className={styles.consolePanel}>
           <p className={styles.panelTitle}>Consola (System.out)</p>
-          {snapshot.printed.length === 0 ? (
-            <p className={styles.consoleEmpty}>(todavía no se ha impreso nada)</p>
-          ) : (
-            <ol className={styles.console}>
-              {snapshot.printed.map((line, i) => (
-                <li key={i} className={i === snapshot.printed.length - 1 && printedNow ? styles.consoleFresh : undefined}>
-                  {line}
-                </li>
-              ))}
-            </ol>
-          )}
+          <Stable
+            all={allSnapshots}
+            current={snapshot}
+            keyOf={(s) => String(s.printed.length)}
+            render={(s) =>
+              s.printed.length === 0 ? (
+                <p className={styles.consoleEmpty}>(todavía no se ha impreso nada)</p>
+              ) : (
+                <ol className={styles.console}>
+                  {s.printed.map((line, i) => (
+                    <li
+                      key={i}
+                      className={i === s.printed.length - 1 && s === snapshot && printedNow ? styles.consoleFresh : undefined}
+                    >
+                      {line}
+                    </li>
+                  ))}
+                </ol>
+              )
+            }
+          />
         </div>
       ) : null}
 

@@ -1,6 +1,7 @@
 import { Fragment, useState, type KeyboardEvent } from 'react';
 import { codeAt, predicateDesugaring, renderStep } from '@/engine/lambda/desugar';
 import { InlineCode } from '@/components/common/InlineCode';
+import { Stable } from '@/components/common/Stable';
 import ui from './shared.module.css';
 import styles from './LambdaDesugar.module.css';
 
@@ -12,11 +13,72 @@ const LAST = d.steps.length - 1;
  * Lo que sobra se marca con <del> (tachado en rojo) y lo nuevo con <ins> (verde):
  * son elementos semánticos, así que la diferencia no depende solo del color.
  */
+function Code({ step }: { step: number }) {
+  return (
+    <pre className={ui.code} tabIndex={0} aria-label={`Código del paso ${step + 1}`}>
+      <code key={step}>
+        {renderStep(d, step).map((f, i) => {
+          if (f.state === 'kept' || f.text.trim() === '') return <span key={i}>{f.text}</span>;
+          const Mark = f.state === 'removing' ? 'del' : 'ins';
+          // Se marca el código línea a línea, sin la sangría ni los espacios de los extremos.
+          return (
+            <span key={i}>
+              {f.text.split('\n').map((line, j, lines) => {
+                const [, lead = '', core = '', trail = ''] = /^(\s*)(.*?)(\s*)$/.exec(line) ?? [];
+                return (
+                  <Fragment key={j}>
+                    {lead}
+                    {core ? <Mark>{core}</Mark> : null}
+                    {trail}
+                    {j < lines.length - 1 ? '\n' : null}
+                  </Fragment>
+                );
+              })}
+            </span>
+          );
+        })}
+      </code>
+    </pre>
+  );
+}
+
+function Legend({ step }: { step: number }) {
+  const hasRemovals = renderStep(d, step).some((f) => f.state === 'removing');
+  return (
+    <p className={styles.legend}>
+      {hasRemovals ? (
+        <>
+          <del>tachado</del> = sobra y desaparecerá en el siguiente paso.{' '}
+        </>
+      ) : null}
+      {step > 0 ? (
+        <>
+          <ins>resaltado</ins> = acaba de aparecer.
+        </>
+      ) : null}
+    </p>
+  );
+}
+
+function Explanation({ step }: { step: number }) {
+  const info = d.steps[step]!;
+  return (
+    <div className={styles.explanation}>
+      <h3>
+        Paso {step + 1} de {d.steps.length}: {info.title}
+      </h3>
+      <p>
+        <InlineCode text={info.explanation} />
+      </p>
+    </div>
+  );
+}
+
+const ALL_STEPS = d.steps.map((_, i) => i);
+
 export default function LambdaDesugar() {
   const [step, setStep] = useState(0);
-  const fragments = renderStep(d, step);
   const info = d.steps[step]!;
-  const hasRemovals = fragments.some((f) => f.state === 'removing');
 
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (e.key === 'ArrowRight') {
@@ -46,55 +108,21 @@ export default function LambdaDesugar() {
         ))}
       </ol>
 
-      <pre className={ui.code} tabIndex={0} aria-label={`Código del paso ${step + 1}`}>
-        <code key={step}>
-          {fragments.map((f, i) => {
-            if (f.state === 'kept' || f.text.trim() === '') return <span key={i}>{f.text}</span>;
-            const Mark = f.state === 'removing' ? 'del' : 'ins';
-            // Se marca el código línea a línea, sin la sangría ni los espacios de los extremos.
-            return (
-              <span key={i}>
-                {f.text.split('\n').map((line, j, lines) => {
-                  const [, lead = '', core = '', trail = ''] = /^(\s*)(.*?)(\s*)$/.exec(line) ?? [];
-                  return (
-                    <Fragment key={j}>
-                      {lead}
-                      {core ? <Mark>{core}</Mark> : null}
-                      {trail}
-                      {j < lines.length - 1 ? '\n' : null}
-                    </Fragment>
-                  );
-                })}
-              </span>
-            );
-          })}
-        </code>
-      </pre>
+      {/* Zonas estables: miden lo que su paso más grande, para que los botones no se muevan. */}
+      <Stable className={styles.fill} all={ALL_STEPS} current={step} keyOf={String} render={(s) => <Code step={s} />} />
+      <Stable all={ALL_STEPS} current={step} keyOf={String} render={(s) => <Legend step={s} />} />
+      <Stable
+        className={styles.fill}
+        all={ALL_STEPS}
+        current={step}
+        keyOf={String}
+        render={(s) => <Explanation step={s} />}
+      />
 
-      {hasRemovals || step > 0 ? (
-        <p className={styles.legend}>
-          {hasRemovals ? (
-            <>
-              <del>tachado</del> = sobra y desaparecerá en el siguiente paso.{' '}
-            </>
-          ) : null}
-          {step > 0 ? (
-            <>
-              <ins>resaltado</ins> = acaba de aparecer.
-            </>
-          ) : null}
-        </p>
-      ) : null}
-
-      <div className={styles.explanation} aria-live="polite" aria-atomic="true">
-        <h3>
-          Paso {step + 1} de {d.steps.length}: {info.title}
-        </h3>
-        <p>
-          <InlineCode text={info.explanation} />
-        </p>
-        <p className="sr-only">Código resultante: {codeAt(d, step)}</p>
-      </div>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        Paso {step + 1} de {d.steps.length}: {info.title}. {info.explanation.replaceAll('`', '')} Código resultante:{' '}
+        {codeAt(d, step)}
+      </p>
 
       <div className={styles.actions}>
         <button type="button" onClick={() => setStep((s) => Math.max(s - 1, 0))} disabled={step === 0}>
