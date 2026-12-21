@@ -41,70 +41,70 @@ Antes de dar algo por terminado: `npm test`, `npm run build` y, si tocas `src/en
 - Si en `astro dev` una isla desaparece con `_jsxDEV is not a function`, es la caché de dependencias de Vite
   desfasada tras añadir archivos: reiniciar `npm run dev` (o `npx astro dev --force`).
 
-## Arquitectura
+## Mapa: dónde está cada cosa
+
+El código está organizado **por área**, con el mismo nombre en cada capa:
+`engine/<área>` (lógica) ↔ `components/<área>` (React) ↔ `pages/…` (rutas). Áreas: `stream`, `functional`, `lambda`.
+Imports entre carpetas con el alias **`@/` = `src/`** (`@/engine/stream`); dentro de la misma carpeta, `./`.
+
+| Quiero tocar… | Lógica (engine) | Visual (components) | Página / datos |
+|---|---|---|---|
+| Simulación de streams (operaciones, eventos) | `engine/stream/simulate.ts`, `types.ts`, `stream.ts` (API `SimStream`) | — | — |
+| Lo que se ve en cada paso del visor | `engine/stream/snapshot.ts` | `components/stream/StageLanes.tsx` | — |
+| Código Java del visor / narración | `engine/stream/javaCode.ts`, `describe.ts` | `components/stream/CodePanel.tsx` | — |
+| Controles del visor (play, velocidad, consola) | — | `components/stream/PipelinePlayer.tsx`, `usePlayer.ts` | — |
+| Un ejemplo del visor | — | — | `data/streamExamples.ts` (+ `.test.ts`) |
+| Selector de ejemplos del visor | — | `components/stream/PipelineExamples.tsx` | — |
+| Página de una operación (filter, map…) | — | — | `data/operations.ts` → `pages/operaciones/[slug].astro` |
+| Lección de una interfaz funcional | `engine/functional/<interfaz>.ts` | `components/functional/<Interfaz>Playground.tsx` | `pages/interfaces-funcionales/<slug>.astro`, `data/functionalInterfaces.ts` |
+| Máquina entra → caja → sale | — | `components/functional/FunctionalMachine.tsx` | — |
+| Lección de lambdas | `engine/lambda/desugar.ts`, `lambdaContent.ts` | `components/lambda/*` | `pages/lambdas.astro` |
+| Esqueleto de lección (migas, paginador) | — | `components/common/LessonPager.astro` | `layouts/LessonLayout.astro` |
+| Cabecera, menú, pie | — | — | `layouts/BaseLayout.astro` |
+| Colores, espaciado, tipografía | — | — | `styles/global.css` (tokens) |
+| Estilos de las páginas de lección | — | — | `styles/lesson.css` |
+
+**Estilos:** cada componente tiene su CSS Module al lado (`X.tsx` ↔ `X.module.css`) y cada área un
+`shared.module.css` con lo común. En el componente: `import ui from './shared.module.css'` (común) e
+`import styles from './X.module.css'` (propio). Los `@keyframes` son locales a cada módulo: si un módulo
+usa una animación, debe definirla él.
+
+**Tests:** al lado del código (`*.test.ts`). Los de la simulación están por tema:
+`engine/stream/simulate.{basics,stateful,consumers,reduce}.test.ts`, con utilidades en `testUtils.ts`.
 
 ```
 src/
-  engine/        Motor de simulación. TS puro: PROHIBIDO importar React, DOM o Astro aquí.
-    types.ts       Modelo: Item, IntermediateOp, PipelineDefinition, TraceEvent, Trace
-    simulate.ts    Cadena de Sinks (begin/accept/end/cancellationRequested) → traza de eventos
-    stream.ts      SimStream: API fluida e inmutable tipo java.util.stream.Stream
-    snapshot.ts    snapshotAt(trace, step): estado visual derivado de forma pura
-    javaCode.ts    Código Java mostrado y qué línea resaltar
-    describe.ts    Narración en español de cada evento
-    functional/    Simulación de interfaces funcionales (una por archivo)
-      supplier.ts          Ejemplos de Supplier como funciones de paso puras: calls(n) → salidas
-      optionalFallback.ts  orElse vs orElseGet (evaluación de argumentos en Java)
-      consumer.ts          Consumer: efectos sobre un "mundo" inmutable (consola + lista), andThen
-      predicate.ts         Predicate componible (leaf/and/or/negate) con registro de cortocircuito
-      function.ts          Function con tipos (String/Integer/Boolean): andThen, compose, identity;
-                           rechaza composiciones con tipos incompatibles
-      binaryOperator.ts    BinaryOperator: apply, comprobación de asociatividad y conmutatividad
-    lambda/        Lección de lambdas
-      desugar.ts           Clase anónima → lambda: fragmentos con [from, until) por paso; renderStep/codeAt
-      lambdaContent.ts     Formas válidas, test "¿compila?", variables capturadas, referencias a método
-                           (verificado con javac por scripts/verify-java.mjs)
-    *.test.ts      Tests
-  examples/      Pipelines predefinidos para el visor (contienen lambdas). Cada uno define `run()` con su
-                 terminal (toList, forEach, reduce…). También el tipo `ExampleVariant` (id + etiqueta + código).
-                 examples.test.ts comprueba que cada ejemplo enseña lo que afirma su página.
-  data/          Datos estáticos
-    functionalInterfaces.ts  Catálogo de lecciones de interfaces funcionales
-    operations.ts            Contenido de la sección Operaciones (genera una página por entrada).
-                             En los textos, `código` entre acentos graves → <code> (RichText.astro)
-  components/    Componentes React (solo presentación) y Astro compartidos
-    pipeline/      PipelinePlayer + usePlayer (visor paso a paso, con panel de consola si hay peek/forEach)
-                   PipelineExamples: visor con selector de variantes (props serializables)
-    functional/    FunctionalMachine (entra → caja → sale, REUTILIZABLE para todas las interfaces)
-                   + islas por lección (SupplierPlayground, OptionalFallbackDemo,
-                     ConsumerPlayground, ConsumerStreamDemo, PredicatePlayground,
-                     FunctionPlayground, BinaryOperatorPlayground)
-    LessonPager.astro  Anterior / siguiente (por defecto interfaces funcionales; acepta `items` y `section`)
-    RichText.astro     Texto con `código` → <code> (páginas .astro)
-    InlineCode.tsx     Lo mismo para islas React
-    lambda/            LambdaDesugar (<del>/<ins>), LambdaQuiz, CaptureDemo, MethodRefCards
-  layouts/       BaseLayout.astro (cabecera, nav, skip link, pie)
-  pages/         Rutas Astro
-    lambdas.astro            Lección de lambdas (va antes de interfaces funcionales en el menú)
-    operaciones/             index + [slug].astro (getStaticPaths desde data/operations.ts)
-    interfaces-funcionales/  index + una página por interfaz (supplier, consumer, predicate, function, binary-operator)
-  styles/
-    global.css     Tokens de diseño y estilos base
-    lesson.css     Estilos comunes de páginas de lección, todo bajo `.lesson` con selectores `>`
-                   para no afectar al interior de las islas React
-scripts/
-  check-spacing.mjs  Comprueba espacios perdidos en dist/ (postbuild)
-  verify-java.mjs    Compila con javac el código de la lección de lambdas (npm run verify:java)
+  engine/                 TS puro: PROHIBIDO importar React, DOM o Astro aquí
+    stream/               Motor de streams (index.ts reexporta todo: import … from '@/engine/stream')
+    functional/           Una simulación por interfaz funcional (+ optionalFallback.ts)
+    lambda/               Lección de lambdas (verificada con javac por scripts/verify-java.mjs)
+  data/                   Contenido: catálogos de lecciones, operaciones y ejemplos del visor
+  components/
+    common/               InlineCode.tsx (islas), RichText.astro (páginas), LessonPager.astro
+    stream/               Visor paso a paso
+    functional/           FunctionalMachine + una isla por lección
+    lambda/               Islas de la lección de lambdas
+  layouts/                BaseLayout.astro, LessonLayout.astro
+  pages/                  Rutas (no se pueden mover: la ruta sale de la carpeta)
+  styles/                 global.css, lesson.css
+scripts/                  check-spacing.mjs (postbuild), verify-java.mjs (npm run verify:java)
 ```
 
 Flujo: `SimStream...toList()` → `Trace` (lista inmutable de eventos) → la UI solo mueve un índice `step`
 y pinta `snapshotAt(trace, step)`. Reproducir, pausar y retroceder no recalculan nada.
 
+### Dónde va algo nuevo
+
+- Lógica o simulación → `engine/<área>/` con su `*.test.ts`. Nunca en un componente.
+- Texto/datos de una página que se repite (operaciones, catálogos, ejemplos) → `data/`.
+- Componente usado por varias áreas → `components/common/`. Si es de un área, en su carpeta.
+- Si un archivo pasa de ~250 líneas o mezcla temas, divídelo por tema (como los tests de `simulate`).
+
 ### Reglas importantes
 
 - **La lógica va en `src/engine`, nunca en componentes.** Toda regla de comportamiento nueva lleva su test.
 - **Las islas React no pueden recibir funciones por props** (Astro serializa las props a JSON). Los pipelines
-  con lambdas se definen en `src/examples/` y la página pasa solo un `exampleId`.
+  con lambdas se definen en `src/data/streamExamples.ts` y la página pasa solo un `exampleId`.
 - **Rutas con `base`.** El sitio vive en `/java-stream-explorer/`. Usa `import.meta.env.BASE_URL` para
   enlaces y recursos; nunca rutas absolutas tipo `/favicon.svg`.
 - En `.astro`, si una línea de texto termina en palabra y la siguiente empieza por una etiqueta inline
@@ -121,8 +121,9 @@ Patrón seguido por las cinco lecciones (úsalo si se añaden más interfaces, p
    pura que simula el comportamiento. Tests en `*.test.ts`.
 2. Visual con `FunctionalMachine` (pasar `inputs` y `output`; `output={null}` = `void`, con `voidText`;
    `tone: 'negative'` en un slot para resultados tipo `false`).
-3. Página `src/pages/interfaces-funcionales/<slug>.astro`: importar `styles/lesson.css`, `<article class="lesson">`,
-   firma, animación, uso dentro de un stream (con el motor real si aplica), dónde se usa, `<LessonPager slug>`.
+3. Página `src/pages/interfaces-funcionales/<slug>.astro` con `<LessonLayout section="interfaces-funcionales"
+   slug="…" crumb="…">` (pone migas, `article.lesson`, `lesson.css` y paginador): firma, animación, uso dentro
+   de un stream (con el motor real si aplica) y dónde se usa.
 4. Marcar `available: true` en `src/data/functionalInterfaces.ts`.
 5. Si la interfaz corresponde a una operación de stream (Predicate → `filter`, Function → `map`,
    BinaryOperator → `reduce`), la demo de stream debe salir del motor, no estar escrita a mano.
@@ -183,6 +184,7 @@ Si se añade una operación, documentar aquí su equivalente en el JDK y testear
   - [x] BinaryOperator (+ reduce con/sin identidad en el motor, asociatividad, identidad neutra)
 - [x] **Fase 4:** Sección Operaciones: una página por operación (filter, map, peek, sorted, limit, toList,
   forEach, reduce) con el visor y varios ejemplos; consola en el visor para peek/forEach.
-  Para añadir una operación: ejemplo(s) en `src/examples`, entrada en `data/operations.ts` y test en examples.test.ts.
+  Para añadir una operación: ejemplo(s) en `data/streamExamples.ts`, entrada en `data/operations.ts` y test en
+  `data/streamExamples.test.ts`.
 - [ ] **Fase 5:** Playground para encadenar operaciones predefinidas.
 - [ ] Ajustar estilo a las imágenes de `referencias/` (aún no aportadas). Inspiración: protocol-explorer-alpha.vercel.app (no copiar).

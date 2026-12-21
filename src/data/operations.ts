@@ -3,7 +3,7 @@ import type { ExampleVariant } from './streamExamples';
 /**
  * Catálogo de la sección "Operaciones". Cada entrada genera una página
  * (src/pages/operaciones/[slug].astro). En los textos, lo que va entre
- * `acentos graves` se pinta como código (ver components/RichText.astro).
+ * `acentos graves` se pinta como código (ver components/common/RichText.astro).
  */
 
 export type OperationKind = 'intermedia' | 'terminal';
