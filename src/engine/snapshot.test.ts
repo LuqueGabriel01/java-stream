@@ -48,6 +48,16 @@ describe('snapshotAt', () => {
     expect(s.pending.map((i) => i.value)).toEqual([2, 3, 4]);
   });
 
+  it('acumula la salida de consola de peek y forEach hasta el paso actual', () => {
+    const t = SimStream.of('a', 'b')
+      .peek('s -> System.out.println("peek " + s)', (v) => `peek ${v}`)
+      .forEach('System.out::println', (v) => String(v));
+    const firstConsume = t.events.findIndex((e) => e.type === 'consume') + 1;
+    expect(snapshotAt(t, firstConsume).printed).toEqual(['peek a', 'a']);
+    expect(snapshotAt(t, firstConsume).token).toMatchObject({ status: 'consumed', item: { value: 'a' } });
+    expect(snapshotAt(t, t.events.length).printed).toEqual(['peek a', 'a', 'peek b', 'b']);
+  });
+
   it('el buffer de sorted se llena y se vacía al emitir', () => {
     const t = SimStream.of(3, 1, 2).sorted().toList();
     const sortStep = t.events.findIndex((e) => e.type === 'sort') + 1;
@@ -64,6 +74,15 @@ describe('código Java', () => {
       { stage: 0, text: '        .filter(n -> n % 2 == 0)' },
       { stage: 1, text: '        .map(n -> n * 10)' },
       { stage: 2, text: '        .toList();' },
+    ]);
+  });
+
+  it('con forEach no declara variable de resultado (es void)', () => {
+    const t = SimStream.of(1, 2).peek('n -> {}', () => '').forEach('System.out::println', (v) => String(v));
+    expect(toJavaLines(t)).toEqual([
+      { stage: -1, text: 'Stream.of(1, 2)' },
+      { stage: 0, text: '        .peek(n -> {})' },
+      { stage: 1, text: '        .forEach(System.out::println);' },
     ]);
   });
 

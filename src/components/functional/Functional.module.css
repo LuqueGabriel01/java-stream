@@ -416,3 +416,58 @@
   color: var(--danger);
   border-style: dashed;
 }
+
+/* Lo que entra se distingue de lo que sale (azul vs verde) además de por su posición. */
+.inputSide .slotValue {
+  border-color: var(--info);
+  background: rgb(76 201 240 / 0.1);
+}
+
+/* ---------- Efectos secundarios (Consumer) ---------- */
+.effects {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 40rem) {
+  .effects {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+}
+
+.effectPanel {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.effectEmpty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.listValue {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+}
+
+.fresh {
+  animation: emerge var(--anim) ease-out both;
+}
+
+.effectSteps {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}

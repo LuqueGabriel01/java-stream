@@ -22,6 +22,8 @@ interface Props {
   output: MachineSlot | null;
   /** Texto cuando no entra nada. */
   emptyInputText?: string;
+  /** Texto cuando no sale nada (void). */
+  voidText?: string;
   /** Destaca la caja mientras "trabaja". */
   active?: boolean;
   children?: ReactNode;
@@ -53,12 +55,13 @@ export function FunctionalMachine({
   inputs,
   output,
   emptyInputText = 'Nada: no recibe argumentos',
+  voidText = 'Nada: devuelve void',
   active = false,
   children,
 }: Props) {
   return (
     <div className={styles.machine}>
-      <section className={styles.side} aria-label="Entra">
+      <section className={`${styles.side} ${styles.inputSide}`} aria-label="Entra">
         <h3 className={styles.sideTitle}>Entra</h3>
         {inputs.length === 0 ? (
           <p className={styles.nothing}>
@@ -95,7 +98,16 @@ export function FunctionalMachine({
 
       <section className={styles.side} aria-label="Sale">
         <h3 className={styles.sideTitle}>Sale</h3>
-        {output ? <Slot slot={output} /> : <p className={styles.nothing}>Nada (void)</p>}
+        {output ? (
+          <Slot slot={output} />
+        ) : (
+          <p className={styles.nothing}>
+            <span className={styles.nothingIcon} aria-hidden="true">
+              ∅
+            </span>
+            {voidText}
+          </p>
+        )}
       </section>
     </div>
   );

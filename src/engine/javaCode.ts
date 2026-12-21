@@ -14,8 +14,13 @@ function javaType(value: Value | undefined): string {
 export function toJavaLines(trace: Trace): CodeLine[] {
   const { definition, result } = trace;
   const sample = result[0] ?? definition.source[0];
+  // forEach es void: no hay variable donde guardar el resultado.
+  const head =
+    definition.terminal.kind === 'forEach'
+      ? definition.sourceCode
+      : `List<${javaType(sample)}> result = ${definition.sourceCode}`;
   const lines: CodeLine[] = [
-    { stage: -1, text: `List<${javaType(sample)}> result = ${definition.sourceCode}` },
+    { stage: -1, text: head },
     ...definition.ops.map((op, i) => ({ stage: i, text: `        .${op.code}` })),
     { stage: definition.ops.length, text: `        .${definition.terminal.code};` },
   ];

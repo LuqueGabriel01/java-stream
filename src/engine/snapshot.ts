@@ -1,7 +1,8 @@
+import { printedLines } from './simulate';
 import type { Item, StageIndex, Trace, TraceEvent } from './types';
 
 /** Qué le pasa a la ficha visible en el paso actual. */
-export type TokenStatus = 'arriving' | 'passed' | 'dropped' | 'transformed' | 'collected';
+export type TokenStatus = 'arriving' | 'passed' | 'dropped' | 'transformed' | 'peeked' | 'collected' | 'consumed';
 
 export interface Token {
   readonly item: Item;
@@ -29,6 +30,8 @@ export interface Snapshot {
   /** Contenido del buffer de cada `sorted`, por etapa. */
   readonly buffers: ReadonlyMap<StageIndex, readonly Item[]>;
   readonly collected: readonly Item[];
+  /** Salida de consola acumulada (peek / forEach). */
+  readonly printed: readonly string[];
 }
 
 function tokenFor(event: TraceEvent): Token | null {
@@ -39,6 +42,10 @@ function tokenFor(event: TraceEvent): Token | null {
       return { item: event.item, stage: event.stage, status: event.passed ? 'passed' : 'dropped' };
     case 'map':
       return { item: event.output, stage: event.stage, status: 'transformed', previous: event.input };
+    case 'peek':
+      return { item: event.item, stage: event.stage, status: 'peeked' };
+    case 'consume':
+      return { item: event.item, stage: event.stage, status: 'consumed' };
     case 'limit':
       return { item: event.item, stage: event.stage, status: event.passed ? 'passed' : 'dropped' };
     case 'collect':
@@ -92,5 +99,6 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
     token: current ? tokenFor(current) : null,
     buffers,
     collected,
+    printed: printedLines(events, clamped),
   };
 }

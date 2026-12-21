@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ConsumerPlayground from '../../components/functional/ConsumerPlayground';
+import ConsumerStreamDemo from '../../components/functional/ConsumerStreamDemo';
+import LessonPager from '../../components/LessonPager.astro';
+import '../../styles/lesson.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<BaseLayout
+  title="Consumer<T> · Interfaces funcionales · Java Stream Explorer"
+  description="Qué es Consumer en Java: recibe un valor, no devuelve nada y actúa mediante efectos secundarios."
+>
+  <nav aria-label="Ruta de navegación" class="breadcrumb">
+    <ol>
+      <li><a href={`${base}interfaces-funcionales/`}>Interfaces funcionales</a></li>
+      <li aria-current="page"><code>Consumer&lt;T&gt;</code></li>
+    </ol>
+  </nav>
+
+  <article class="lesson">
+    <header class="intro">
+      <h1><code>Consumer&lt;T&gt;</code>: recibe un valor, no devuelve nada</h1>
+      <p class="lead">
+        Un <code>Consumer</code> es un <strong>consumidor</strong>: recibe un valor y hace algo con él. Como{' '}
+        <code>accept</code> devuelve <code>void</code>, solo sirve por sus <strong>efectos secundarios</strong>: imprimir,
+        guardar, enviar o modificar algo que vive fuera.
+      </p>
+
+      <div class="summary">
+        <pre><code>@FunctionalInterface
+public interface Consumer&lt;T&gt; &#123;
+    void accept(T t);
+
+    default Consumer&lt;T&gt; andThen(Consumer&lt;? super T&gt; after) &#123; … &#125;
+&#125;</code></pre>
+        <dl>
+          <div><dt>Entra</dt><dd>Un <code>T</code></dd></div>
+          <div><dt>Sale</dt><dd>Nada (<code>void</code>)</dd></div>
+          <div><dt>Método</dt><dd><code>accept(t)</code></dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <section aria-labelledby="animacion">
+      <h2 id="animacion">Qué entra y qué sale</h2>
+      <p>
+        Pasa nombres al Consumer uno a uno. Por la derecha no sale nada; lo interesante ocurre en los efectos
+        secundarios.
+      </p>
+      <ConsumerPlayground client:visible />
+    </section>
+
+    <section aria-labelledby="streams">
+      <h2 id="streams">Consumer dentro de un stream: <code>peek</code> y <code>forEach</code></h2>
+      <p>
+        <code>forEach</code> es una operación <strong>terminal</strong> que entrega cada elemento a un Consumer.{' '}
+        <code>peek</code> es <strong>intermedia</strong>: ejecuta un Consumer y deja pasar el elemento sin tocarlo (se usa
+        sobre todo para depurar). Quita el <code>forEach</code> y mira qué pasa con la consola:
+      </p>
+      <ConsumerStreamDemo client:visible />
+      <p class="tip">
+        <strong>Ojo con <code>peek</code>:</strong> como es perezoso, solo se ejecuta para los elementos que la
+        operación terminal llega a pedir. No pongas lógica importante dentro: úsalo solo para observar.
+      </p>
+    </section>
+
+    <section aria-labelledby="cuidado">
+      <h2 id="cuidado">Mala práctica: construir colecciones con <code>forEach</code></h2>
+      <p>
+        Como un Consumer funciona a base de efectos secundarios, es tentador usar <code>forEach</code> para rellenar una
+        lista. Funciona, pero mezcla el estilo funcional con estado mutable y se rompe con streams paralelos (porque{' '}
+        <code>ArrayList</code> no es thread-safe).
+      </p>
+      <ul class="compare">
+        <li class="bad">
+          <h3>✗ Evitar</h3>
+          <pre><code>List&lt;String&gt; largos = new ArrayList&lt;&gt;();
+nombres.stream()
+       .filter(s -> s.length() > 3)
+       .forEach(largos::add);</code></pre>
+          <p>Estado externo mutable modificado desde el stream.</p>
+        </li>
+        <li class="good">
+          <h3>✓ Mejor</h3>
+          <pre><code>List&lt;String&gt; largos = nombres.stream()
+       .filter(s -> s.length() > 3)
+       .toList();</code></pre>
+          <p>El stream produce el resultado; nada externo cambia.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="donde">
+      <h2 id="donde">Dónde lo verás</h2>
+      <ul class="uses">
+        <li>
+          <pre><code>pedidos.forEach(pedido -> enviarEmail(pedido));</code></pre>
+          <p>
+            <code>Iterable.forEach</code>: las colecciones también aceptan un Consumer, sin necesidad de un stream.
+          </p>
+        </li>
+        <li>
+          <pre><code>usuarioRepository.findById(id)
+        .ifPresent(u -> log.info("Encontrado: &#123;&#125;", u));</code></pre>
+          <p><code>Optional.ifPresent</code> solo llama al Consumer si hay valor.</p>
+        </li>
+        <li>
+          <pre><code>mapa.forEach((clave, valor) -> System.out.println(clave + "=" + valor));</code></pre>
+          <p>
+            <code>Map.forEach</code> recibe un <code>BiConsumer&lt;K, V&gt;</code>: la misma idea, pero con dos
+            entradas.
+          </p>
+        </li>
+      </ul>
+    </section>
+  </article>
+
+  <LessonPager slug="consumer" />
+</BaseLayout>

@@ -2,10 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SupplierPlayground from '../../components/functional/SupplierPlayground';
 import OptionalFallbackDemo from '../../components/functional/OptionalFallbackDemo';
-import { functionalInterfaces } from '../../data/functionalInterfaces';
+import LessonPager from '../../components/LessonPager.astro';
+import '../../styles/lesson.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const next = functionalInterfaces[1];
 ---
 
 <BaseLayout
@@ -19,7 +19,7 @@ const next = functionalInterfaces[1];
     </ol>
   </nav>
 
-  <article>
+  <article class="lesson">
     <header class="intro">
       <h1><code>Supplier&lt;T&gt;</code>: no recibe nada, devuelve un valor</h1>
       <p class="lead">
@@ -93,162 +93,6 @@ public interface Supplier&lt;T&gt; &#123;
     </section>
   </article>
 
-  {
-    next && (
-      <nav aria-label="Siguiente lección" class="pager">
-        <p>
-          Siguiente: <code>{next.name}</code>
-          {next.available ? (
-            <a href={`${base}interfaces-funcionales/${next.slug}/`}>Ir a la lección</a>
-          ) : (
-            <span class="soon">(próximamente)</span>
-          )}
-        </p>
-      </nav>
-    )
-  }
+  <LessonPager slug="supplier" />
 </BaseLayout>
 
-<style>
-  .breadcrumb ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    list-style: none;
-    margin: 0 0 var(--space-6);
-    padding: 0;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-  }
-
-  .breadcrumb li + li::before {
-    content: '/';
-    margin-right: var(--space-2);
-  }
-
-  .intro {
-    margin-bottom: var(--space-8);
-  }
-
-  h1 {
-    font-size: clamp(1.7rem, 3.5vw + 1rem, 2.6rem);
-    margin: 0 0 var(--space-4);
-    max-width: 48rem;
-  }
-
-  h1 code,
-  h2 code {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--accent);
-  }
-
-  .lead {
-    font-size: 1.125rem;
-    color: var(--text-muted);
-    max-width: 48rem;
-  }
-
-  .summary {
-    display: grid;
-    gap: var(--space-4);
-    margin-top: var(--space-6);
-  }
-
-  @media (min-width: 48rem) {
-    .summary {
-      grid-template-columns: auto 1fr;
-      align-items: center;
-    }
-  }
-
-  pre {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    overflow-x: auto;
-    font-size: 0.9rem;
-  }
-
-  .summary dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin: 0;
-  }
-
-  .summary dl div {
-    padding: var(--space-2) var(--space-4);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-  }
-
-  dt {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-  }
-
-  dd {
-    margin: 0;
-    font-weight: 600;
-  }
-
-  section {
-    margin-bottom: var(--space-12);
-  }
-
-  section > p {
-    max-width: 48rem;
-  }
-
-  .tip {
-    margin-top: var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    border-left: 3px solid var(--info);
-    background: var(--surface);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  }
-
-  .uses {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
-  }
-
-  .uses li {
-    display: grid;
-    gap: var(--space-2);
-    align-content: start;
-    min-width: 0;
-  }
-
-  .uses p {
-    margin: 0;
-    color: var(--text-muted);
-  }
-
-  .pager {
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--border);
-  }
-
-  .pager p {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-  }
-
-  .soon {
-    color: var(--text-muted);
-  }
-</style>

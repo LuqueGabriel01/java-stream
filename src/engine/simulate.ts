@@ -1,4 +1,4 @@
-import type { IntermediateOp, Item, PipelineDefinition, Trace, TraceEvent, Value } from './types';
+import type { IntermediateOp, Item, PipelineDefinition, TerminalOp, Trace, TraceEvent, Value } from './types';
 
 /**
  * Réplica simplificada del modelo interno de `java.util.stream`.
@@ -30,16 +30,30 @@ export function naturalOrder(a: Value, b: Value): number {
   return 0;
 }
 
-function createTerminalSink(stage: number, emit: Emit, collected: Item[]): Sink {
-  return {
-    begin() {},
-    accept(item) {
-      collected.push(item);
-      emit({ type: 'collect', stage, item, collected: [...collected] });
-    },
-    end() {},
-    cancellationRequested: () => false,
-  };
+function createTerminalSink(terminal: TerminalOp, stage: number, emit: Emit, collected: Item[]): Sink {
+  switch (terminal.kind) {
+    case 'toList':
+      return {
+        begin() {},
+        accept(item) {
+          collected.push(item);
+          emit({ type: 'collect', stage, item, collected: [...collected] });
+        },
+        end() {},
+        cancellationRequested: () => false,
+      };
+
+    case 'forEach':
+      // Equivale a ForEachOps.ForEachOp: llama a consumer.accept(t) y no guarda nada.
+      return {
+        begin() {},
+        accept(item) {
+          emit({ type: 'consume', stage, item, printed: terminal.action(item.value) });
+        },
+        end() {},
+        cancellationRequested: () => false,
+      };
+  }
 }
 
 function createOpSink(op: IntermediateOp, stage: number, downstream: Sink, emit: Emit): Sink {
@@ -63,6 +77,18 @@ function createOpSink(op: IntermediateOp, stage: number, downstream: Sink, emit:
           const output: Item = { id: item.id, value: op.mapper(item.value) };
           emit({ type: 'map', stage, input: item, output });
           downstream.accept(output);
+        },
+        end: () => downstream.end(),
+        cancellationRequested: () => downstream.cancellationRequested(),
+      };
+
+    case 'peek':
+      // Equivale a ReferencePipeline.peek: ejecuta la acción y pasa el MISMO elemento.
+      return {
+        begin: () => downstream.begin(),
+        accept(item) {
+          emit({ type: 'peek', stage, item, printed: op.action(item.value) });
+          downstream.accept(item);
         },
         end: () => downstream.end(),
         cancellationRequested: () => downstream.cancellationRequested(),
@@ -135,7 +161,7 @@ export function simulate(definition: PipelineDefinition): Trace {
   }
 
   // Se encadenan los sinks de atrás hacia delante, como hace AbstractPipeline.wrapSink.
-  let sink = createTerminalSink(ops.length, emit, collected);
+  let sink = createTerminalSink(definition.terminal, ops.length, emit, collected);
   for (let i = ops.length - 1; i >= 0; i--) {
     sink = createOpSink(ops[i]!, i, sink, emit);
   }
@@ -159,4 +185,14 @@ export function simulate(definition: PipelineDefinition): Trace {
   const result = collected.map((it) => it.value);
   emit({ type: 'end', result });
   return { definition, events, result };
+}
+
+/** Lo que habría impreso System.out.println, en orden, hasta el evento `upTo` (excluido). */
+export function printedLines(events: readonly TraceEvent[], upTo = events.length): string[] {
+  const lines: string[] = [];
+  for (let i = 0; i < Math.min(upTo, events.length); i++) {
+    const e = events[i]!;
+    if (e.type === 'peek' || e.type === 'consume') lines.push(e.printed);
+  }
+  return lines;
 }

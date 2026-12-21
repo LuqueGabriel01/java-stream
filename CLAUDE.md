@@ -22,11 +22,17 @@ npm install
 npm run dev        # servidor local → http://localhost:4321/java-stream-explorer/
 npm test           # tests del motor (vitest run)
 npm run test:watch
-npm run build      # astro check (tipos) + astro build → dist/
+npm run build      # astro check (tipos) + astro build → dist/ + postbuild (check-spacing)
 npm run preview    # sirve dist/
 ```
 
 Antes de dar algo por terminado: `npm test` y `npm run build` sin errores ni warnings.
+
+- `postbuild` ejecuta `scripts/check-spacing.mjs`, que falla si el HTML tiene espacios perdidos (ver reglas).
+- Astro solo permite **un** `astro dev` por proyecto. Si el autor ya tiene uno abierto, no lo sustituyas
+  (`--force`): verifica con `npm run build` + `npm run preview` (usará otro puerto).
+- Si en `astro dev` una isla desaparece con `_jsxDEV is not a function`, es la caché de dependencias de Vite
+  desfasada tras añadir archivos: reiniciar `npm run dev` (o `npx astro dev --force`).
 
 ## Arquitectura
 
@@ -42,17 +48,25 @@ src/
     functional/    Simulación de interfaces funcionales (una por archivo)
       supplier.ts          Ejemplos de Supplier como funciones de paso puras: calls(n) → salidas
       optionalFallback.ts  orElse vs orElseGet (evaluación de argumentos en Java)
+      consumer.ts          Consumer: efectos sobre un "mundo" inmutable (consola + lista), andThen
     *.test.ts      Tests
   examples/      Pipelines predefinidos (contienen lambdas)
   data/          Datos estáticos (catálogo de lecciones de interfaces funcionales)
   components/    Componentes React (solo presentación)
     pipeline/      Visor paso a paso (PipelinePlayer + usePlayer)
     functional/    FunctionalMachine (entra → caja → sale, REUTILIZABLE para todas las interfaces)
-                   + una isla por lección (SupplierPlayground, OptionalFallbackDemo)
+                   + islas por lección (SupplierPlayground, OptionalFallbackDemo,
+                     ConsumerPlayground, ConsumerStreamDemo)
+    LessonPager.astro  Anterior / siguiente lección (lee data/functionalInterfaces.ts)
   layouts/       BaseLayout.astro (cabecera, nav, skip link, pie)
   pages/         Rutas Astro
-    interfaces-funcionales/  index + una página por interfaz (supplier.astro)
-  styles/        Tokens de diseño globales
+    interfaces-funcionales/  index + una página por interfaz (supplier.astro, consumer.astro)
+  styles/
+    global.css     Tokens de diseño y estilos base
+    lesson.css     Estilos comunes de páginas de lección, todo bajo `.lesson` con selectores `>`
+                   para no afectar al interior de las islas React
+scripts/
+  check-spacing.mjs  Comprueba espacios perdidos en dist/ (postbuild)
 ```
 
 Flujo: `SimStream...toList()` → `Trace` (lista inmutable de eventos) → la UI solo mueve un índice `step`
@@ -66,18 +80,23 @@ y pinta `snapshotAt(trace, step)`. Reproducir, pausar y retroceder no recalculan
 - **Rutas con `base`.** El sitio vive en `/java-stream-explorer/`. Usa `import.meta.env.BASE_URL` para
   enlaces y recursos; nunca rutas absolutas tipo `/favicon.svg`.
 - En `.astro`, si una línea de texto termina en palabra y la siguiente empieza por una etiqueta inline
-  (`<code>`, `<strong>`, `<em>`, `<a>`), Astro se come el espacio: termina la línea con `{' '}`. Ha pasado ya
-  varias veces; revisa las capturas.
+  (`<code>`, `<strong>`, `<em>`, `<a>`), Astro se come el espacio: termina la línea con `{' '}`. También tras
+  puntuación (`Consumer.` + `<code>`). El build falla si ocurre (`check-spacing`).
+- Las islas React importan su lógica del motor; si un ejemplo de stream es fijo, se puede construir con
+  `SimStream` a nivel de módulo dentro de la isla (ver `ConsumerStreamDemo`).
 
 ### Lecciones de interfaces funcionales
 
-Patrón a seguir para Consumer, Predicate, Function y BinaryOperator (ver Supplier como referencia):
+Patrón a seguir para Predicate, Function y BinaryOperator (ver Supplier y Consumer como referencia):
 
 1. Motor en `src/engine/functional/<interfaz>.ts`: ejemplos deterministas con lambda en texto Java + función
    pura que simula el comportamiento. Tests en `*.test.ts`.
-2. Visual con `FunctionalMachine` (pasar `inputs` y `output`; `output={null}` = `void`).
-3. Página `src/pages/interfaces-funcionales/<slug>.astro`: firma, animación, por qué existe, dónde se usa con streams.
+2. Visual con `FunctionalMachine` (pasar `inputs` y `output`; `output={null}` = `void`, con `voidText`).
+3. Página `src/pages/interfaces-funcionales/<slug>.astro`: importar `styles/lesson.css`, `<article class="lesson">`,
+   firma, animación, uso dentro de un stream (con el motor real si aplica), dónde se usa, `<LessonPager slug>`.
 4. Marcar `available: true` en `src/data/functionalInterfaces.ts`.
+5. Si la interfaz corresponde a una operación de stream (Predicate → `filter`, Function → `map`,
+   BinaryOperator → `reduce`), la demo de stream debe salir del motor, no estar escrita a mano.
 
 ## Fidelidad a Java (no romper)
 
@@ -90,6 +109,10 @@ El motor replica el modelo de `java.util.stream` (AbstractPipeline / Sink):
 4. **`limit` con cortocircuito:** `cancellationRequested()` es true al llegar a 0; la fuente lo comprueba
    **antes** de cada lectura (como `forEachWithCancel`). `limit(0)` no lee nada. Negativo → IllegalArgumentException.
 5. Comparación natural como `Comparable`; tipos mezclados → ClassCastException.
+6. **`peek`** (ReferencePipeline.peek): ejecuta su Consumer y pasa el **mismo** elemento. Es perezoso: sin
+   terminal no se ejecuta, y con `limit` solo ve los elementos que llegan a leerse.
+7. **`forEach`** (ForEachOps): terminal `void`; la traza termina con `result = []`.
+   Los Consumers simulados devuelven el texto que imprimiría `println` (eventos `peek`/`consume`, ver `printedLines`).
 
 Si se añade una operación, documentar aquí su equivalente en el JDK y testear el orden exacto de eventos.
 
@@ -109,11 +132,12 @@ Si se añade una operación, documentar aquí su equivalente en el JDK y testear
 
 ## Hoja de ruta
 
-- [x] **Fase 1:** proyecto base, motor (filter/map/sorted/limit/toList) con tests, visor de `filter → map → toList`, despliegue.
+- [x] **Fase 1:** proyecto base, motor (filter/map/peek/sorted/limit/toList/forEach) con tests, visor de `filter → map → toList`, despliegue.
 - [ ] **Fase 2:** Inicio completo: qué es un stream.
 - [ ] **Fase 3:** Interfaces funcionales con animación entrada → salida.
   - [x] Supplier (+ orElse vs orElseGet)
-  - [ ] Consumer · [ ] Predicate · [ ] Function · [ ] BinaryOperator
+  - [x] Consumer (+ peek/forEach en el motor, mala práctica forEach → lista)
+  - [ ] Predicate · [ ] Function · [ ] BinaryOperator
 - [ ] **Fase 4:** Visor de pipeline con más ejemplos (sorted, limit, cortocircuito).
 - [ ] **Fase 5:** Playground para encadenar operaciones predefinidas.
 - [ ] Ajustar estilo a las imágenes de `referencias/` (aún no aportadas). Inspiración: protocol-explorer-alpha.vercel.app (no copiar).

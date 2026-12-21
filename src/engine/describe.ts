@@ -22,6 +22,10 @@ export function describeEvent(event: TraceEvent, def: PipelineDefinition): strin
         : `${formatValue(event.item.value)} no cumple el predicado de ${opCode(event.stage)}: se descarta.`;
     case 'map':
       return `${opCode(event.stage)} transforma ${formatValue(event.input.value)} en ${formatValue(event.output.value)}.`;
+    case 'peek':
+      return `${opCode(event.stage)} ve ${formatValue(event.item.value)} e imprime "${event.printed}". El elemento sigue sin cambios.`;
+    case 'consume':
+      return `${def.terminal.code} consume ${formatValue(event.item.value)} e imprime "${event.printed}".`;
     case 'buffer':
       return `sorted() guarda ${formatValue(event.item.value)}. No puede emitir nada hasta haber visto todos los elementos.`;
     case 'sort':
@@ -37,6 +41,8 @@ export function describeEvent(event: TraceEvent, def: PipelineDefinition): strin
     case 'collect':
       return `${def.terminal.code} añade ${formatValue(event.item.value)} al resultado.`;
     case 'end':
-      return `Fin. Resultado: ${formatList(event.result)}.`;
+      return def.terminal.kind === 'forEach'
+        ? 'Fin. forEach devuelve void: el único efecto es lo que hizo el Consumer.'
+        : `Fin. Resultado: ${formatList(event.result)}.`;
   }
 }

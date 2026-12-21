@@ -11,7 +11,9 @@ const STATUS_TEXT: Record<Token['status'], string> = {
   passed: '✓ pasa',
   dropped: '✗ descartado',
   transformed: '→ transformado',
+  peeked: '◉ observado, sigue igual',
   collected: '✓ recogido',
+  consumed: '✓ consumido',
 };
 
 function TokenChip({ token, step }: { token: Token; step: number }) {
@@ -90,14 +92,27 @@ export function StageLanes({ definition, snapshot }: Props) {
         <h3 className={styles.laneTitle}>
           <code>{definition.terminal.code}</code>
         </h3>
-        <ul className={styles.chips} aria-label="Resultado">
-          {snapshot.collected.map((item) => (
-            <li key={item.id} className={`${styles.chip} ${styles.chipCollected}`}>
-              {formatValue(item.value)}
-            </li>
-          ))}
-        </ul>
-        {snapshot.collected.length === 0 ? <p className={styles.laneNote}>Lista vacía</p> : null}
+        {definition.terminal.kind === 'toList' ? (
+          <>
+            <ul className={styles.chips} aria-label="Resultado">
+              {snapshot.collected.map((item) => (
+                <li key={item.id} className={`${styles.chip} ${styles.chipCollected}`}>
+                  {formatValue(item.value)}
+                </li>
+              ))}
+            </ul>
+            {snapshot.collected.length === 0 ? <p className={styles.laneNote}>Lista vacía</p> : null}
+          </>
+        ) : (
+          <>
+            {token?.stage === terminalStage ? (
+              <div className={styles.slot} key={step}>
+                <TokenChip token={token} step={step} />
+              </div>
+            ) : null}
+            <p className={styles.laneNote}>Devuelve void: no hay resultado</p>
+          </>
+        )}
       </li>
     </ol>
   );

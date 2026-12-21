@@ -18,14 +18,23 @@ export interface Item {
   readonly value: Value;
 }
 
+/**
+ * Un `Consumer` simulado. Como la traza debe ser pura, en lugar de imprimir de verdad
+ * devuelve el texto que imprimiría `System.out.println`; el motor lo registra como evento.
+ */
+export type SimConsumer = (v: Value) => string;
+
 /** Operaciones intermedias soportadas. `code` es el texto Java que se muestra. */
 export type IntermediateOp =
   | { readonly kind: 'filter'; readonly code: string; readonly predicate: (v: Value) => boolean }
   | { readonly kind: 'map'; readonly code: string; readonly mapper: (v: Value) => Value }
+  | { readonly kind: 'peek'; readonly code: string; readonly action: SimConsumer }
   | { readonly kind: 'sorted'; readonly code: string; readonly comparator?: (a: Value, b: Value) => number }
   | { readonly kind: 'limit'; readonly code: string; readonly maxSize: number };
 
-export type TerminalOp = { readonly kind: 'toList'; readonly code: string };
+export type TerminalOp =
+  | { readonly kind: 'toList'; readonly code: string }
+  | { readonly kind: 'forEach'; readonly code: string; readonly action: SimConsumer };
 
 /** Descripción inmutable de un pipeline: fuente + intermedias + terminal. */
 export interface PipelineDefinition {
@@ -52,6 +61,8 @@ export type TraceEvent =
   | { readonly type: 'pull'; readonly stage: StageIndex; readonly item: Item }
   | { readonly type: 'filter'; readonly stage: StageIndex; readonly item: Item; readonly passed: boolean }
   | { readonly type: 'map'; readonly stage: StageIndex; readonly input: Item; readonly output: Item }
+  /** `peek` ejecuta su Consumer y deja pasar el elemento sin cambiarlo. */
+  | { readonly type: 'peek'; readonly stage: StageIndex; readonly item: Item; readonly printed: string }
   /** `sorted` guarda el elemento: no puede emitir nada hasta conocer todos. */
   | { readonly type: 'buffer'; readonly stage: StageIndex; readonly item: Item; readonly buffered: readonly Item[] }
   /** `sorted` recibe el fin del flujo, ordena su buffer y empieza a emitir. */
@@ -61,7 +72,9 @@ export type TraceEvent =
   /** Cortocircuito: la etapa `stage` deja de leer porque aguas abajo ya no se necesitan más elementos. */
   | { readonly type: 'cancel'; readonly stage: StageIndex }
   | { readonly type: 'collect'; readonly stage: StageIndex; readonly item: Item; readonly collected: readonly Item[] }
-  /** Fin de la operación terminal con su resultado. */
+  /** `forEach` entrega el elemento a su Consumer. */
+  | { readonly type: 'consume'; readonly stage: StageIndex; readonly item: Item; readonly printed: string }
+  /** Fin de la operación terminal con su resultado (vacío para `forEach`, que es void). */
   | { readonly type: 'end'; readonly result: readonly Value[] };
 
 export type TraceEventType = TraceEvent['type'];

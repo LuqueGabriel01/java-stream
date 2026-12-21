@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "astro": "astro"
+    "astro": "astro",
+    "postbuild": "node scripts/check-spacing.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.1",

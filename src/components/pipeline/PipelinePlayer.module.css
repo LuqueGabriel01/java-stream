@@ -197,6 +197,8 @@
 }
 
 .token_passed,
+.token_peeked,
+.token_consumed,
 .token_collected {
   border-color: var(--success);
   background: rgb(61 220 151 / 0.1);
