@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { SimStream } from './stream';
+import { snapshotAt } from './snapshot';
+import { toJavaLines, stageOfEvent } from './javaCode';
+import { describeEvent } from './describe';
+import type { Value } from './types';
+
+const trace = SimStream.of(1, 2, 3, 4)
+  .filter('n -> n % 2 == 0', (v: Value) => (v as number) % 2 === 0)
+  .map('n -> n * 10', (v: Value) => (v as number) * 10)
+  .toList();
+
+describe('snapshotAt', () => {
+  it('en el paso 0 no ha empezado y toda la fuente está pendiente', () => {
+    const s = snapshotAt(trace, 0);
+    expect(s.started).toBe(false);
+    expect(s.current).toBeNull();
+    expect(s.pending.map((i) => i.value)).toEqual([1, 2, 3, 4]);
+    expect(s.collected).toEqual([]);
+  });
+
+  it('refleja la ficha descartada por filter', () => {
+    const s = snapshotAt(trace, 3); // begin, pull 1, filter 1 x
+    expect(s.token).toMatchObject({ stage: 0, status: 'dropped', item: { value: 1 } });
+    expect(s.pending.map((i) => i.value)).toEqual([2, 3, 4]);
+  });
+
+  it('refleja la transformación de map con el valor previo', () => {
+    const s = snapshotAt(trace, 6); // ... pull 2, filter 2 ok, map 2->20
+    expect(s.token).toMatchObject({ stage: 1, status: 'transformed', item: { value: 20 }, previous: { value: 2 } });
+  });
+
+  it('al final está terminado y con el resultado recogido', () => {
+    const s = snapshotAt(trace, trace.events.length);
+    expect(s.finished).toBe(true);
+    expect(s.collected.map((i) => i.value)).toEqual([20, 40]);
+  });
+
+  it('acota pasos fuera de rango', () => {
+    expect(snapshotAt(trace, -5).step).toBe(0);
+    expect(snapshotAt(trace, 999).step).toBe(trace.events.length);
+  });
+
+  it('marca el cortocircuito y deja los elementos no leídos como pendientes', () => {
+    const t = SimStream.of(1, 2, 3, 4).limit(1).toList();
+    const s = snapshotAt(t, t.events.length);
+    expect(s.cancelled).toBe(true);
+    expect(s.pending.map((i) => i.value)).toEqual([2, 3, 4]);
+  });
+
+  it('el buffer de sorted se llena y se vacía al emitir', () => {
+    const t = SimStream.of(3, 1, 2).sorted().toList();
+    const sortStep = t.events.findIndex((e) => e.type === 'sort') + 1;
+    expect(snapshotAt(t, sortStep).buffers.get(0)?.map((i) => i.value)).toEqual([1, 2, 3]);
+    expect(snapshotAt(t, sortStep + 1).buffers.get(0)?.map((i) => i.value)).toEqual([2, 3]);
+    expect(snapshotAt(t, t.events.length).buffers.get(0)).toEqual([]);
+  });
+});
+
+describe('código Java', () => {
+  it('genera una línea por etapa con el tipo del resultado', () => {
+    expect(toJavaLines(trace)).toEqual([
+      { stage: -1, text: 'List<Integer> result = Stream.of(1, 2, 3, 4)' },
+      { stage: 0, text: '        .filter(n -> n % 2 == 0)' },
+      { stage: 1, text: '        .map(n -> n * 10)' },
+      { stage: 2, text: '        .toList();' },
+    ]);
+  });
+
+  it('begin y end resaltan la operación terminal', () => {
+    expect(stageOfEvent({ type: 'begin' }, 2)).toBe(2);
+    expect(stageOfEvent(trace.events[1]!, 2)).toBe(-1);
+  });
+});
+
+describe('describeEvent', () => {
+  it('narra cada evento en español', () => {
+    const texts = trace.events.map((e) => describeEvent(e, trace.definition));
+    expect(texts[0]).toMatch(/perezoso/);
+    expect(texts[2]).toBe('1 no cumple el predicado de filter(n -> n % 2 == 0): se descarta.');
+    expect(texts.at(-1)).toBe('Fin. Resultado: [20, 40].');
+  });
+});

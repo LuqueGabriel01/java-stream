@@ -1,0 +1,9 @@
+dist/
+.astro/
+node_modules/
+npm-debug.log*
+.env
+.env.*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json

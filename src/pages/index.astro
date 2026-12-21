@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PipelinePlayer from '../components/pipeline/PipelinePlayer';
+---
+
+<BaseLayout title="Java Stream Explorer · Inicio">
+  <section class="hero" aria-labelledby="titulo">
+    <p class="eyebrow">API Stream de Java</p>
+    <h1 id="titulo">Un stream no es una colección: es una tubería</h1>
+    <p class="lead">
+      Un <code>Stream</code> describe una serie de operaciones sobre unos datos. Las operaciones{' '}
+      <strong>intermedias</strong> (<code>filter</code>, <code>map</code>…) solo se apuntan; el trabajo empieza cuando
+      llamas a una operación <strong>terminal</strong> (<code>toList</code>), y entonces cada elemento recorre la
+      tubería entera antes de que salga el siguiente.
+    </p>
+  </section>
+
+  <section class="demo" aria-labelledby="demo-titulo">
+    <h2 id="demo-titulo">Míralo paso a paso: <code>filter → map → toList</code></h2>
+    <p>
+      Fíjate en el orden: el <code>2</code> llega al resultado antes de que la fuente entregue el <code>3</code>. No se
+      filtra primero toda la lista y luego se transforma.
+    </p>
+    {/* client:visible → el JS de esta isla solo se descarga cuando el visor entra en pantalla */}
+    <PipelinePlayer client:visible exampleId="filter-map-toList" />
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    max-width: 48rem;
+    margin-bottom: var(--space-12);
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+  }
+
+  h1 {
+    font-size: clamp(1.9rem, 4vw + 1rem, 3rem);
+    margin: var(--space-2) 0 var(--space-4);
+  }
+
+  .lead {
+    font-size: 1.125rem;
+    color: var(--text-muted);
+  }
+
+  .lead strong {
+    color: var(--text);
+  }
+
+  .demo h2 {
+    font-size: clamp(1.3rem, 2vw + 0.8rem, 1.75rem);
+  }
+
+  .demo > p {
+    color: var(--text-muted);
+    max-width: 48rem;
+  }
+</style>
