@@ -214,3 +214,15 @@
 .lesson .points li::marker {
   color: var(--accent);
 }
+
+/* Fragmento de código suelto dentro de una sección (p. ej. equivalencias). */
+.lesson > section > .snippet {
+  max-width: 48rem;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-size: 0.9rem;
+}

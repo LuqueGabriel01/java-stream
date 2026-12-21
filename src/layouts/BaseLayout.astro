@@ -67,8 +67,14 @@ function ariaCurrent(href: string) {
     <footer class="site-footer">
       <div class="container">
         <p>
-          Simulación educativa: no se ejecuta Java real, pero el orden de los pasos reproduce el de{' '}
-          <code>java.util.stream</code>.
+          Las animaciones son una simulación en el navegador: no se ejecuta Java, pero el orden de los pasos
+          reproduce el de <code>java.util.stream</code>. El código de la lección de lambdas sí se compila con{' '}
+          <code>javac</code> cada vez que se publica la web.
+        </p>
+        <p>
+          Los ejemplos son para <strong>Java 17 o superior</strong>. Por ejemplo, <code>Stream.toList()</code>, que
+          aparece en casi todos, existe desde Java 16; en versiones anteriores usa{' '}
+          <code>collect(Collectors.toList())</code>.
         </p>
       </div>
     </footer>

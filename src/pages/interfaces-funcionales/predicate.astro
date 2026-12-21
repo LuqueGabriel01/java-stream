@@ -53,10 +53,16 @@ public interface Predicate&lt;T&gt; &#123;
 
   <section aria-labelledby="streams">
     <h2 id="streams">Predicate dentro de un stream: <code>filter</code></h2>
+    <p>Encadenar dos <code>filter</code> da el mismo resultado que un solo <code>filter</code> con los dos unidos por <code>and</code>:</p>
+    <pre class="snippet"><code>List&lt;String&gt; nombres = List.of("Ana", "Luis", "Marta", "Mo");
+Predicate&lt;String&gt; largo = s -&gt; s.length() &gt; 3;
+Predicate&lt;String&gt; empiezaPorM = s -&gt; s.startsWith("M");
+
+nombres.stream().filter(largo).filter(empiezaPorM).toList();   // [Marta]
+nombres.stream().filter(largo.and(empiezaPorM)).toList();      // [Marta]</code></pre>
     <p>
-      Encadenar dos <code>filter</code> equivale a <code>filter(largo.and(empiezaPorM))</code>: el segundo filtro solo
-      recibe los elementos que dejó pasar el primero. Avanza paso a paso y observa que <code>"Ana"</code> y{' '}
-      <code>"Mo"</code> nunca llegan al segundo filtro.
+      El segundo filtro solo recibe los elementos que dejó pasar el primero. Avanza paso a paso y observa que{' '}
+      <code>"Ana"</code> y <code>"Mo"</code> nunca llegan al segundo filtro.
     </p>
     <PipelinePlayer client:visible exampleId="two-filters" />
   </section>

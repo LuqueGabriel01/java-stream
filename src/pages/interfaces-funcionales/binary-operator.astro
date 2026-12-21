@@ -40,7 +40,8 @@ public interface BinaryOperator&lt;T&gt; extends BiFunction&lt;T, T, T&gt; &#123
     <h2 id="animacion">Qué entra y qué sale</h2>
     <p>
       Prueba cada operador con dos valores. A la derecha verás si cumple las propiedades que necesita{' '}
-      <code>reduce</code>: fíjate en la diferencia entre concatenar y restar.
+      <code>reduce</code>. Empieza con «Sumar» y después elige «Concatenar» (no es conmutativa, pero sirve) y
+      «Restar» (ni siquiera es asociativa).
     </p>
     <BinaryOperatorPlayground client:visible />
   </section>
@@ -108,8 +109,10 @@ public interface BinaryOperator&lt;T&gt; extends BiFunction&lt;T, T, T&gt; &#123
         .mapToInt(Pedido::importe)
         .sum();</code></pre>
         <p>
-          Para sumar, contar o buscar máximos existen atajos (<code>sum</code>, <code>count</code>,{' '}
-          <code>max</code>) más legibles que <code>reduce</code>, y que por dentro son reducciones.
+          Para sumar o buscar máximos existen atajos más legibles que <code>reduce</code>: en{' '}
+          <code>IntStream</code>, <code>sum()</code> equivale a <code>reduce(0, Integer::sum)</code> y{' '}
+          <code>max()</code> a <code>reduce(Math::max)</code>. <code>count()</code> es distinto: desde Java 9, si el
+          stream conoce su tamaño, puede devolverlo sin recorrer los elementos.
         </p>
       </li>
     </ul>

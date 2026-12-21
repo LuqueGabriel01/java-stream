@@ -52,9 +52,16 @@ public interface Function&lt;T, R&gt; &#123;
 
   <section aria-labelledby="streams">
     <h2 id="streams">Function dentro de un stream: <code>map</code></h2>
+    <p>Dos <code>map</code> encadenados dan el mismo resultado que un solo <code>map</code> con las funciones unidas por <code>andThen</code>:</p>
+    <pre class="snippet"><code>List&lt;String&gt; nombres = List.of("Ana", "Luis", "Marta");
+Function&lt;String, Integer&gt; longitud = String::length;
+Function&lt;Integer, Integer&gt; doble = n -&gt; n * 2;
+
+nombres.stream().map(longitud).map(doble).toList();      // [6, 8, 10]
+nombres.stream().map(longitud.andThen(doble)).toList();  // [6, 8, 10]</code></pre>
     <p>
-      Dos <code>map</code> encadenados equivalen a <code>map(longitud.andThen(doble))</code>. Observa que el primero
-      cambia el tipo: entran <code>String</code> y el resultado final es una <code>List&lt;Integer&gt;</code>.
+      Observa que el primer <code>map</code> cambia el tipo: entran <code>String</code> y el resultado final es una{' '}
+      <code>List&lt;Integer&gt;</code>.
     </p>
     <PipelinePlayer client:visible exampleId="two-maps" />
   </section>
@@ -67,10 +74,13 @@ public interface Function&lt;T, R&gt; &#123;
     </p>
     <ul class="uses">
       <li>
-        <pre><code>UnaryOperator&lt;String&gt; mayus = String::toUpperCase;
-nombres.replaceAll(mayus);</code></pre>
+        <pre><code>List&lt;String&gt; nombres = new ArrayList&lt;&gt;(List.of("ana", "luis"));
+UnaryOperator&lt;String&gt; mayus = String::toUpperCase;
+nombres.replaceAll(mayus);   // [ANA, LUIS]</code></pre>
         <p>
           <code>UnaryOperator&lt;T&gt;</code> es una <code>Function&lt;T, T&gt;</code>: entra y sale el mismo tipo.
+          Ojo: <code>replaceAll</code> modifica la lista, así que necesita una modificable. Con la que devuelven{' '}
+          <code>List.of()</code> o <code>toList()</code> lanzaría <code>UnsupportedOperationException</code>.
         </p>
       </li>
       <li>
@@ -86,8 +96,8 @@ repetir.apply("ja", 3);   // "jajaja"</code></pre>
         .mapToInt(String::length)
         .sum();</code></pre>
         <p>
-          <code>mapToInt</code> recibe una <code>ToIntFunction&lt;T&gt;</code>: devuelve un <code>int</code> primitivo y
-          evita crear objetos <code>Integer</code>.
+          <code>mapToInt</code> recibe una <code>ToIntFunction&lt;T&gt;</code>: devuelve un <code>int</code> primitivo, así
+          que no hay que envolver cada número en un <code>Integer</code> (<em>boxing</em>).
         </p>
       </li>
     </ul>
@@ -105,7 +115,11 @@ repetir.apply("ja", 3);   // "jajaja"</code></pre>
       <li>
         <pre><code>Map&lt;String, Integer&gt; longitudes = nombres.stream()
         .collect(Collectors.toMap(Function.identity(), String::length));</code></pre>
-        <p><code>Function.identity()</code> usa el propio elemento como clave.</p>
+        <p>
+          <code>Function.identity()</code> usa el propio elemento como clave. Si hay elementos repetidos,{' '}
+          <code>toMap</code> lanza <code>IllegalStateException</code> (clave duplicada); para combinarlos, pasa un
+          tercer argumento, por ejemplo <code>(a, b) -&gt; a</code>.
+        </p>
       </li>
       <li>
         <pre><code>porCiudad.computeIfAbsent(ciudad, k -> new ArrayList&lt;&gt;())

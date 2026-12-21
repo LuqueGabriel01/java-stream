@@ -63,7 +63,7 @@ export const operations: readonly OperationLesson[] = [
     points: [
       'Sale exactamente el mismo número de elementos que entra: uno por uno.',
       'El tipo puede cambiar: `map(String::length)` convierte un `Stream<String>` en un `Stream<Integer>`.',
-      'Para números primitivos existen `mapToInt`, `mapToLong` y `mapToDouble`, que evitan crear objetos.',
+      'Para números existen `mapToInt`, `mapToLong` y `mapToDouble`: trabajan con primitivos (`int`, `long`, `double`), así que no hay que envolver cada número en un objeto (`Integer`…), lo que se llama boxing.',
     ],
     variants: [
       { id: 'map-only', label: 'Elevar al cuadrado', code: 'map(n -> n * n)' },
@@ -97,6 +97,7 @@ export const operations: readonly OperationLesson[] = [
       'Rompe el procesamiento elemento a elemento: todo lo que hay antes de `sorted` termina antes de que empiece lo que hay después.',
       'Aunque haya un `limit` detrás, `sorted` lee la fuente completa: para saber cuáles son los 2 menores tiene que verlos todos.',
       'En streams ordenados es estable: los elementos que empatan conservan su orden original.',
+      '`sorted()` sin argumentos usa el orden natural, así que los elementos deben implementar `Comparable`: si no, lanza `ClassCastException` (al ejecutar, no al compilar). Para otros tipos, pásale un `Comparator`: `sorted(Comparator.comparing(Persona::getEdad))`.',
     ],
     variants: [
       { id: 'sorted-map', label: 'Ordenar y transformar', code: 'sorted().map(n -> n * 10)' },

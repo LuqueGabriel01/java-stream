@@ -48,7 +48,8 @@ public interface Consumer&lt;T&gt; &#123;
     <p>
       <code>forEach</code> es una operación <strong>terminal</strong> que entrega cada elemento a un Consumer.{' '}
       <code>peek</code> es <strong>intermedia</strong>: ejecuta un Consumer y deja pasar el elemento sin tocarlo (se usa
-      sobre todo para depurar). Quita el <code>forEach</code> y mira qué pasa con la consola:
+      sobre todo para depurar). Desmarca «Incluir la operación terminal <code>forEach</code>» y mira qué pasa con la
+      consola:
     </p>
     <ConsumerStreamDemo client:visible />
     <p class="tip">
