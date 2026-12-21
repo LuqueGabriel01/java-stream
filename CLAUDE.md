@@ -24,11 +24,18 @@ npm test           # tests del motor (vitest run)
 npm run test:watch
 npm run build      # astro check (tipos) + astro build → dist/ + postbuild (check-spacing)
 npm run preview    # sirve dist/
+npm run verify:java  # compila con javac (JDK 17+) el código Java de la lección de lambdas
 ```
 
-Antes de dar algo por terminado: `npm test` y `npm run build` sin errores ni warnings.
+Antes de dar algo por terminado: `npm test`, `npm run build` y, si tocas `src/engine/lambda/`,
+`npm run verify:java`, sin errores ni warnings.
 
 - `postbuild` ejecuta `scripts/check-spacing.mjs`, que falla si el HTML tiene espacios perdidos (ver reglas).
+- `verify:java` comprueba que todo lo que la lección de lambdas dice que compila (o no) coincide con `javac
+  --release 17`, incluido el mensaje de error de las variables capturadas. Corre también en CI (setup-java).
+  Si añades código Java afirmando que compila o no, añádelo a los datos que lee este script.
+- **No edites código con `sed`/`node -e` con comillas y acentos graves anidados**: la shell ha metido saltos
+  de línea reales dentro de cadenas varias veces. Usa la herramienta de edición.
 - Astro solo permite **un** `astro dev` por proyecto. Si el autor ya tiene uno abierto, no lo sustituyas
   (`--force`): verifica con `npm run build` + `npm run preview` (usará otro puerto).
 - Si en `astro dev` una isla desaparece con `_jsxDEV is not a function`, es la caché de dependencias de Vite
@@ -53,6 +60,10 @@ src/
       function.ts          Function con tipos (String/Integer/Boolean): andThen, compose, identity;
                            rechaza composiciones con tipos incompatibles
       binaryOperator.ts    BinaryOperator: apply, comprobación de asociatividad y conmutatividad
+    lambda/        Lección de lambdas
+      desugar.ts           Clase anónima → lambda: fragmentos con [from, until) por paso; renderStep/codeAt
+      lambdaContent.ts     Formas válidas, test "¿compila?", variables capturadas, referencias a método
+                           (verificado con javac por scripts/verify-java.mjs)
     *.test.ts      Tests
   examples/      Pipelines predefinidos para el visor (contienen lambdas). Cada uno define `run()` con su
                  terminal (toList, forEach, reduce…). También el tipo `ExampleVariant` (id + etiqueta + código).
@@ -69,9 +80,12 @@ src/
                      ConsumerPlayground, ConsumerStreamDemo, PredicatePlayground,
                      FunctionPlayground, BinaryOperatorPlayground)
     LessonPager.astro  Anterior / siguiente (por defecto interfaces funcionales; acepta `items` y `section`)
-    RichText.astro     Texto con `código` → <code>
+    RichText.astro     Texto con `código` → <code> (páginas .astro)
+    InlineCode.tsx     Lo mismo para islas React
+    lambda/            LambdaDesugar (<del>/<ins>), LambdaQuiz, CaptureDemo, MethodRefCards
   layouts/       BaseLayout.astro (cabecera, nav, skip link, pie)
   pages/         Rutas Astro
+    lambdas.astro            Lección de lambdas (va antes de interfaces funcionales en el menú)
     operaciones/             index + [slug].astro (getStaticPaths desde data/operations.ts)
     interfaces-funcionales/  index + una página por interfaz (supplier, consumer, predicate, function, binary-operator)
   styles/
@@ -80,6 +94,7 @@ src/
                    para no afectar al interior de las islas React
 scripts/
   check-spacing.mjs  Comprueba espacios perdidos en dist/ (postbuild)
+  verify-java.mjs    Compila con javac el código de la lección de lambdas (npm run verify:java)
 ```
 
 Flujo: `SimStream...toList()` → `Trace` (lista inmutable de eventos) → la UI solo mueve un índice `step`
@@ -155,7 +170,11 @@ Si se añade una operación, documentar aquí su equivalente en el JDK y testear
 ## Hoja de ruta
 
 - [x] **Fase 1:** proyecto base, motor (filter/map/peek/sorted/limit/toList/forEach/reduce) con tests, visor de `filter → map → toList`, despliegue.
-- [ ] **Fase 2:** Inicio completo: qué es un stream.
+- [x] **Lambdas:** de clase anónima a lambda, sintaxis, test "¿compila?", effectively final, referencias a método.
+- [ ] **Fase 2:** Inicio completo: qué es un stream → **fábrica** animada (siguiente tarea acordada).
+  Reglas: reutilizar la traza del motor (otra forma de pintar los mismos eventos); UNA sola pieza en la
+  cinta a la vez (salvo el almacén de `sorted`); máquinas apagadas hasta que se pulsa la operación terminal
+  (pereza); `limit` como contador que apaga la cinta; terminal como caja (`toList`) u operario (`forEach`).
 - [x] **Fase 3:** Interfaces funcionales con animación entrada → salida.
   - [x] Supplier (+ orElse vs orElseGet)
   - [x] Consumer (+ peek/forEach en el motor, mala práctica forEach → lista)
