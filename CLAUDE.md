@@ -1,8 +1,9 @@
 # CLAUDE.md
 
 Web estática educativa que explica el API Stream de Java de forma visual e interactiva.
-Se publica en GitHub Pages: https://luquegabriel01.github.io/java-stream-explorer/
-Repositorio: `LuqueGabriel01/java-stream-explorer`.
+Se publica en GitHub Pages: https://luquegabriel01.github.io/java-stream/
+Repositorio: `LuqueGabriel01/java-stream`. El `base` de `astro.config.mjs` debe coincidir con el nombre del
+repositorio; si se renombra el repo, hay que cambiarlo también.
 
 El autor es desarrollador backend Java junior: al proponer cambios de frontend, explica brevemente
 las decisiones no obvias (Astro, React, CSS, accesibilidad).
@@ -19,7 +20,7 @@ las decisiones no obvias (Astro, React, CSS, accesibilidad).
 
 ```sh
 npm install
-npm run dev        # servidor local → http://localhost:4321/java-stream-explorer/
+npm run dev        # servidor local → http://localhost:4321/java-stream/
 npm test           # tests del motor (vitest run)
 npm run test:watch
 npm run build      # astro check (tipos) + astro build → dist/ + postbuild (check-spacing)
@@ -129,7 +130,7 @@ y pinta `snapshotAt(trace, step)`. Reproducir, pausar y retroceder no recalculan
 - **La lógica va en `src/engine`, nunca en componentes.** Toda regla de comportamiento nueva lleva su test.
 - **Las islas React no pueden recibir funciones por props** (Astro serializa las props a JSON). Los pipelines
   con lambdas se definen en `src/data/streamExamples.ts` y la página pasa solo un `exampleId`.
-- **Rutas con `base`.** El sitio vive en `/java-stream-explorer/`. Usa `import.meta.env.BASE_URL` para
+- **Rutas con `base`.** El sitio vive en `/java-stream/`. Usa `import.meta.env.BASE_URL` para
   enlaces y recursos; nunca rutas absolutas tipo `/favicon.svg`.
 - En `.astro`, si una línea de texto termina en palabra y la siguiente empieza por una etiqueta inline
   (`<code>`, `<strong>`, `<em>`, `<a>`), Astro se come el espacio: termina la línea con `{' '}`. También tras

@@ -6,6 +6,6 @@ import react from '@astrojs/react';
 // por eso `base` debe coincidir con el nombre del repositorio.
 export default defineConfig({
   site: 'https://luquegabriel01.github.io',
-  base: '/java-stream-explorer',
+  base: '/java-stream',
   integrations: [react()],
 });

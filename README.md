@@ -2,7 +2,7 @@
 
 Web interactiva para entender el API Stream de Java viendo, paso a paso, cómo viaja cada elemento por el pipeline.
 
-🔗 https://luquegabriel01.github.io/java-stream-explorer/
+🔗 https://luquegabriel01.github.io/java-stream/
 
 ## Desarrollo
 
@@ -10,7 +10,7 @@ Requisitos: Node 22.
 
 ```sh
 npm install
-npm run dev     # http://localhost:4321/java-stream-explorer/
+npm run dev     # http://localhost:4321/java-stream/
 npm test
 npm run build
 ```
