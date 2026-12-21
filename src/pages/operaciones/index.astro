@@ -1,7 +1,7 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { intermediateOps, terminalOps, type OperationLesson } from '../../data/operations';
-import '../../styles/lesson.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { intermediateOps, terminalOps, type OperationLesson } from '@/data/operations';
+import '@/styles/lesson.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const groups: { id: string; title: string; text: string; ops: readonly OperationLesson[] }[] = [

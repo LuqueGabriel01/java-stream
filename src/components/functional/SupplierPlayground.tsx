@@ -4,7 +4,7 @@ import {
   sameObject,
   supplierExamples,
   type SupplierExampleId,
-} from '../../engine/functional/supplier';
+} from '@/engine/functional/supplier';
 import { FunctionalMachine } from './FunctionalMachine';
 import styles from './Functional.module.css';
 

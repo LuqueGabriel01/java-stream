@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
-import { captureScenarios } from '../../engine/lambda/lambdaContent';
-import { InlineCode } from '../InlineCode';
+import { captureScenarios } from '@/engine/lambda/lambdaContent';
+import { InlineCode } from '@/components/common/InlineCode';
 import styles from './Lambda.module.css';
 
 /** Variables capturadas: qué compila y qué no, con el error real de javac. */

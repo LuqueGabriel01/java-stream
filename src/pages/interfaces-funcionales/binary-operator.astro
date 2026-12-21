@@ -1,10 +1,10 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import BinaryOperatorPlayground from '../../components/functional/BinaryOperatorPlayground';
-import PipelineExamples from '../../components/pipeline/PipelineExamples';
-import { reduceVariants } from '../../data/operations';
-import LessonPager from '../../components/LessonPager.astro';
-import '../../styles/lesson.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BinaryOperatorPlayground from '@/components/functional/BinaryOperatorPlayground';
+import PipelineExamples from '@/components/stream/PipelineExamples';
+import { reduceVariants } from '@/data/operations';
+import LessonPager from '@/components/common/LessonPager.astro';
+import '@/styles/lesson.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---

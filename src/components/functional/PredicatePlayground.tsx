@@ -4,7 +4,7 @@ import {
   predicateExamples,
   testCallCode,
   type PredicateExampleId,
-} from '../../engine/functional/predicate';
+} from '@/engine/functional/predicate';
 import { FunctionalMachine } from './FunctionalMachine';
 import styles from './Functional.module.css';
 

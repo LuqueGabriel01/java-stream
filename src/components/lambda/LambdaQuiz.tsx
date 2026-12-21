@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { isCorrect, quizItems, score } from '../../engine/lambda/lambdaContent';
-import { InlineCode } from '../InlineCode';
+import { isCorrect, quizItems, score } from '@/engine/lambda/lambdaContent';
+import { InlineCode } from '@/components/common/InlineCode';
 import styles from './Lambda.module.css';
 
 /** Test "¿compila?": verificado contra javac con `npm run verify:java`. */

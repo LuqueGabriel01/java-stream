@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import PipelinePlayer from './PipelinePlayer';
-import type { ExampleId, ExampleVariant } from '../../examples';
+import type { ExampleId, ExampleVariant } from '@/data/streamExamples';
 import styles from './PipelinePlayer.module.css';
 
 interface Props {

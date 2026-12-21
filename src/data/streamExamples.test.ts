@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { examples, type ExampleId } from './index';
-import { operations } from '../data/operations';
-import { printedLines } from '../engine';
+import { examples, type ExampleId } from './streamExamples';
+import { operations } from './operations';
+import { printedLines } from '@/engine/stream';
 
 const pulls = (id: ExampleId) => examples[id].run().events.filter((e) => e.type === 'pull').length;
 

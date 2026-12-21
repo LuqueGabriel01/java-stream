@@ -3,12 +3,12 @@
  * Plantilla de las páginas de operaciones. Astro genera una página estática
  * por cada entrada de src/data/operations.ts (getStaticPaths) al compilar.
  */
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PipelineExamples from '../../components/pipeline/PipelineExamples';
-import LessonPager from '../../components/LessonPager.astro';
-import RichText from '../../components/RichText.astro';
-import { operations, type OperationLesson } from '../../data/operations';
-import '../../styles/lesson.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PipelineExamples from '@/components/stream/PipelineExamples';
+import LessonPager from '@/components/common/LessonPager.astro';
+import RichText from '@/components/common/RichText.astro';
+import { operations, type OperationLesson } from '@/data/operations';
+import '@/styles/lesson.css';
 
 export function getStaticPaths() {
   return operations.map((op) => ({ params: { slug: op.slug }, props: { op } }));

@@ -1,6 +1,6 @@
 import { Fragment, useState, type KeyboardEvent } from 'react';
-import { codeAt, predicateDesugaring, renderStep } from '../../engine/lambda/desugar';
-import { InlineCode } from '../InlineCode';
+import { codeAt, predicateDesugaring, renderStep } from '@/engine/lambda/desugar';
+import { InlineCode } from '@/components/common/InlineCode';
 import styles from './Lambda.module.css';
 
 const d = predicateDesugaring;

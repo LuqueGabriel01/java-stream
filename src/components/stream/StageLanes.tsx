@@ -1,4 +1,4 @@
-import { formatReduction, formatValue, type PipelineDefinition, type Snapshot, type Token } from '../../engine';
+import { formatReduction, formatValue, type PipelineDefinition, type Snapshot, type Token } from '@/engine/stream';
 import styles from './PipelinePlayer.module.css';
 
 interface Props {

@@ -1,4 +1,4 @@
-import type { CodeLine, StageIndex } from '../../engine';
+import type { CodeLine, StageIndex } from '@/engine/stream';
 import styles from './PipelinePlayer.module.css';
 
 interface Props {

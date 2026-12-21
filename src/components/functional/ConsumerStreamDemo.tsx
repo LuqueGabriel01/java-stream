@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { SimStream, printedLines, type Value } from '../../engine';
+import { SimStream, printedLines, type Value } from '@/engine/stream';
 import styles from './Functional.module.css';
 
 const PEEK = 's -> System.out.println("peek: " + s)';

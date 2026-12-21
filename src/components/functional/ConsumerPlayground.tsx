@@ -4,7 +4,7 @@ import {
   EMPTY_WORLD,
   consumerExamples,
   type ConsumerExampleId,
-} from '../../engine/functional/consumer';
+} from '@/engine/functional/consumer';
 import { FunctionalMachine } from './FunctionalMachine';
 import styles from './Functional.module.css';
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { methodRefDeclaration, methodRefKinds } from '../../engine/lambda/lambdaContent';
-import { InlineCode } from '../InlineCode';
+import { methodRefDeclaration, methodRefKinds } from '@/engine/lambda/lambdaContent';
+import { InlineCode } from '@/components/common/InlineCode';
 import styles from './Lambda.module.css';
 
 /** Los cuatro tipos de referencia a método, con un botón para verlos como lambda. */

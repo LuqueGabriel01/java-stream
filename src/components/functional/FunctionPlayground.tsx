@@ -5,7 +5,7 @@ import {
   functionExamples,
   type FnValue,
   type FunctionExampleId,
-} from '../../engine/functional/function';
+} from '@/engine/functional/function';
 import { FunctionalMachine } from './FunctionalMachine';
 import styles from './Functional.module.css';
 

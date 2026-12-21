@@ -1,4 +1,4 @@
-import type { ExampleVariant } from '../examples';
+import type { ExampleVariant } from './streamExamples';
 
 /**
  * Catálogo de la sección "Operaciones". Cada entrada genera una página

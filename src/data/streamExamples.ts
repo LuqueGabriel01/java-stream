@@ -1,4 +1,4 @@
-import { SimStream, type Trace, type Value } from '../engine';
+import { SimStream, type Trace, type Value } from '@/engine/stream';
 
 /**
  * Ejemplos predefinidos para PipelinePlayer.

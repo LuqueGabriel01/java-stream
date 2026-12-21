@@ -1,9 +1,9 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import FunctionPlayground from '../../components/functional/FunctionPlayground';
-import PipelinePlayer from '../../components/pipeline/PipelinePlayer';
-import LessonPager from '../../components/LessonPager.astro';
-import '../../styles/lesson.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FunctionPlayground from '@/components/functional/FunctionPlayground';
+import PipelinePlayer from '@/components/stream/PipelinePlayer';
+import LessonPager from '@/components/common/LessonPager.astro';
+import '@/styles/lesson.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---

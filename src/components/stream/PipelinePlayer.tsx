@@ -1,6 +1,6 @@
 import { useId, useMemo, type KeyboardEvent } from 'react';
-import { describeEvent, snapshotAt, stageOfEvent, toJavaLines } from '../../engine';
-import { examples, type ExampleId } from '../../examples';
+import { describeEvent, snapshotAt, stageOfEvent, toJavaLines } from '@/engine/stream';
+import { examples, type ExampleId } from '@/data/streamExamples';
 import { CodePanel } from './CodePanel';
 import { StageLanes } from './StageLanes';
 import { SPEEDS, usePlayer } from './usePlayer';

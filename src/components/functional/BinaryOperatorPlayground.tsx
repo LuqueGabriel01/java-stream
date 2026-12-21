@@ -6,7 +6,7 @@ import {
   commutativity,
   formatBin,
   type BinaryOpExampleId,
-} from '../../engine/functional/binaryOperator';
+} from '@/engine/functional/binaryOperator';
 import { FunctionalMachine } from './FunctionalMachine';
 import styles from './Functional.module.css';
 

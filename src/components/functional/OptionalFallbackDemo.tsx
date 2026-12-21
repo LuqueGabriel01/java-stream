@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { runFallback, type FallbackMethod } from '../../engine/functional/optionalFallback';
+import { runFallback, type FallbackMethod } from '@/engine/functional/optionalFallback';
 import styles from './Functional.module.css';
 
 const METHODS: readonly FallbackMethod[] = ['orElse', 'orElseGet'];
