@@ -50,19 +50,22 @@ src/
       optionalFallback.ts  orElse vs orElseGet (evaluación de argumentos en Java)
       consumer.ts          Consumer: efectos sobre un "mundo" inmutable (consola + lista), andThen
       predicate.ts         Predicate componible (leaf/and/or/negate) con registro de cortocircuito
+      function.ts          Function con tipos (String/Integer/Boolean): andThen, compose, identity;
+                           rechaza composiciones con tipos incompatibles
     *.test.ts      Tests
-  examples/      Pipelines predefinidos para PipelinePlayer (contienen lambdas): filter-map-toList, two-filters
+  examples/      Pipelines predefinidos para PipelinePlayer (contienen lambdas): filter-map-toList, two-filters, two-maps
   data/          Datos estáticos (catálogo de lecciones de interfaces funcionales)
   components/    Componentes React (solo presentación)
     pipeline/      Visor paso a paso (PipelinePlayer + usePlayer)
     functional/    FunctionalMachine (entra → caja → sale, REUTILIZABLE para todas las interfaces)
                    + islas por lección (SupplierPlayground, OptionalFallbackDemo,
-                     ConsumerPlayground, ConsumerStreamDemo, PredicatePlayground)
+                     ConsumerPlayground, ConsumerStreamDemo, PredicatePlayground,
+                     FunctionPlayground)
                    Las lecciones pueden reutilizar PipelinePlayer con un exampleId propio.
     LessonPager.astro  Anterior / siguiente lección (lee data/functionalInterfaces.ts)
   layouts/       BaseLayout.astro (cabecera, nav, skip link, pie)
   pages/         Rutas Astro
-    interfaces-funcionales/  index + una página por interfaz (supplier, consumer, predicate)
+    interfaces-funcionales/  index + una página por interfaz (supplier, consumer, predicate, function)
   styles/
     global.css     Tokens de diseño y estilos base
     lesson.css     Estilos comunes de páginas de lección, todo bajo `.lesson` con selectores `>`
@@ -89,7 +92,7 @@ y pinta `snapshotAt(trace, step)`. Reproducir, pausar y retroceder no recalculan
 
 ### Lecciones de interfaces funcionales
 
-Patrón a seguir para Function y BinaryOperator (ver Supplier, Consumer y Predicate como referencia):
+Patrón a seguir para BinaryOperator (ver Supplier, Consumer, Predicate y Function como referencia):
 
 1. Motor en `src/engine/functional/<interfaz>.ts`: ejemplos deterministas con lambda en texto Java + función
    pura que simula el comportamiento. Tests en `*.test.ts`.
@@ -141,7 +144,8 @@ Si se añade una operación, documentar aquí su equivalente en el JDK y testear
   - [x] Supplier (+ orElse vs orElseGet)
   - [x] Consumer (+ peek/forEach en el motor, mala práctica forEach → lista)
   - [x] Predicate (+ and/or con cortocircuito, filter en PipelinePlayer, Predicate.not)
-  - [ ] Function · [ ] BinaryOperator
+  - [x] Function (+ andThen vs compose, map en PipelinePlayer, UnaryOperator/BiFunction/ToIntFunction)
+  - [ ] BinaryOperator (requiere añadir `reduce` al motor de streams)
 - [ ] **Fase 4:** Visor de pipeline con más ejemplos (sorted, limit, cortocircuito).
 - [ ] **Fase 5:** Playground para encadenar operaciones predefinidas.
 - [ ] Ajustar estilo a las imágenes de `referencias/` (aún no aportadas). Inspiración: protocol-explorer-alpha.vercel.app (no copiar).

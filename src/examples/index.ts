@@ -21,6 +21,13 @@ export const examples = {
       .filter('s -> s.length() > 3', (s: Value) => String(s).length > 3)
       .filter('s -> s.startsWith("M")', (s: Value) => String(s).startsWith('M')),
   },
+  // Lección de Function: dos map encadenados ≡ map(longitud.andThen(doble)); el tipo pasa de String a Integer.
+  'two-maps': {
+    title: 'map → map → toList',
+    pipeline: SimStream.of('Ana', 'Luis', 'Marta')
+      .map('String::length', (s: Value) => String(s).length)
+      .map('n -> n * 2', (n: Value) => (n as number) * 2),
+  },
 } as const;
 
 export type ExampleId = keyof typeof examples;

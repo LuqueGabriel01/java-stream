@@ -589,3 +589,40 @@
 .tableCaption {
   text-align: left;
 }
+
+/* ---------- Function: cadena de aplicación ---------- */
+.chain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chainValue {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--info);
+  border-radius: var(--radius-sm);
+  background: rgb(76 201 240 / 0.1);
+  animation: emerge var(--anim) ease-out both;
+}
+
+.chainValue:last-child {
+  border-color: var(--success);
+  background: rgb(61 220 151 / 0.1);
+}
+
+.chainFn {
+  color: var(--text-muted);
+  animation: emerge var(--anim) ease-out both;
+}
+
+.chainFn code {
+  color: var(--accent);
+}
