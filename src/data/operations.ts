@@ -1,0 +1,179 @@
+import type { ExampleVariant } from '../examples';
+
+/**
+ * Catálogo de la sección "Operaciones". Cada entrada genera una página
+ * (src/pages/operaciones/[slug].astro). En los textos, lo que va entre
+ * `acentos graves` se pinta como código (ver components/RichText.astro).
+ */
+
+export type OperationKind = 'intermedia' | 'terminal';
+
+export type OperationTrait = 'perezosa' | 'sin estado' | 'con estado' | 'cortocircuito' | 'devuelve void';
+
+export interface OperationLesson {
+  readonly slug: string;
+  readonly name: string;
+  readonly kind: OperationKind;
+  readonly traits: readonly OperationTrait[];
+  /** Firma simplificada del JDK. Si hay sobrecargas, una por línea (separadas con `\n`). */
+  readonly signature: string;
+  /** Interfaz funcional que recibe, si tiene lección propia. */
+  readonly receives?: { readonly name: string; readonly slug: string };
+  /** Una frase: qué hace. */
+  readonly summary: string;
+  /** Ideas clave (texto con `código`). */
+  readonly points: readonly string[];
+  readonly variants: readonly ExampleVariant[];
+}
+
+export const reduceVariants: readonly ExampleVariant[] = [
+  { id: 'reduce-identity', label: 'Con identidad', code: 'reduce(0, Integer::sum)' },
+  { id: 'reduce-optional', label: 'Sin identidad', code: 'reduce(Integer::sum)' },
+  { id: 'reduce-empty', label: 'Stream vacío, sin identidad', code: 'reduce(Integer::sum)' },
+];
+
+export const operations: readonly OperationLesson[] = [
+  // ---------- Intermedias ----------
+  {
+    slug: 'filter',
+    name: 'filter',
+    kind: 'intermedia',
+    traits: ['perezosa', 'sin estado'],
+    signature: 'Stream<T> filter(Predicate<? super T> predicate)',
+    receives: { name: 'Predicate', slug: 'predicate' },
+    summary: 'Deja pasar solo los elementos que cumplen una condición.',
+    points: [
+      'No modifica los elementos: solo decide si siguen adelante o se descartan.',
+      'Cada elemento se evalúa y, si pasa, continúa por el pipeline antes de que la fuente entregue el siguiente.',
+      'Encadenar `filter(a).filter(b)` equivale a `filter(a.and(b))`: el segundo filtro solo ve lo que dejó pasar el primero.',
+    ],
+    variants: [
+      { id: 'filter-only', label: 'Quedarse con los pares', code: 'filter(n -> n % 2 == 0)' },
+      { id: 'two-filters', label: 'Dos filtros encadenados', code: 'filter(…).filter(…)' },
+    ],
+  },
+  {
+    slug: 'map',
+    name: 'map',
+    kind: 'intermedia',
+    traits: ['perezosa', 'sin estado'],
+    signature: '<R> Stream<R> map(Function<? super T, ? extends R> mapper)',
+    receives: { name: 'Function', slug: 'function' },
+    summary: 'Transforma cada elemento en otro, que puede ser de otro tipo.',
+    points: [
+      'Sale exactamente el mismo número de elementos que entra: uno por uno.',
+      'El tipo puede cambiar: `map(String::length)` convierte un `Stream<String>` en un `Stream<Integer>`.',
+      'Para números primitivos existen `mapToInt`, `mapToLong` y `mapToDouble`, que evitan crear objetos.',
+    ],
+    variants: [
+      { id: 'map-only', label: 'Elevar al cuadrado', code: 'map(n -> n * n)' },
+      { id: 'two-maps', label: 'Cambiar de tipo', code: 'map(String::length).map(…)' },
+    ],
+  },
+  {
+    slug: 'peek',
+    name: 'peek',
+    kind: 'intermedia',
+    traits: ['perezosa', 'sin estado'],
+    signature: 'Stream<T> peek(Consumer<? super T> action)',
+    receives: { name: 'Consumer', slug: 'consumer' },
+    summary: 'Ejecuta una acción con cada elemento y lo deja pasar sin tocarlo.',
+    points: [
+      'Pensada para depurar: ver qué elementos pasan por un punto del pipeline.',
+      'Es perezosa: sin operación terminal no se ejecuta, y con `limit` solo ve los elementos que se llegan a leer.',
+      'Desde Java 9, si `count()` puede saber el tamaño sin recorrer el stream, puede no ejecutar `peek` en absoluto. No pongas lógica importante dentro.',
+    ],
+    variants: [{ id: 'peek-filter-toList', label: 'Observar antes de filtrar', code: 'peek(…).filter(…)' }],
+  },
+  {
+    slug: 'sorted',
+    name: 'sorted',
+    kind: 'intermedia',
+    traits: ['perezosa', 'con estado'],
+    signature: 'Stream<T> sorted()\nStream<T> sorted(Comparator<? super T> comparator)',
+    summary: 'Ordena los elementos, por orden natural o con un Comparator.',
+    points: [
+      'Es una operación con estado: no puede emitir nada hasta haber visto todos los elementos, así que los guarda en un buffer.',
+      'Rompe el procesamiento elemento a elemento: todo lo que hay antes de `sorted` termina antes de que empiece lo que hay después.',
+      'Aunque haya un `limit` detrás, `sorted` lee la fuente completa: para saber cuáles son los 2 menores tiene que verlos todos.',
+      'En streams ordenados es estable: los elementos que empatan conservan su orden original.',
+    ],
+    variants: [
+      { id: 'sorted-map', label: 'Ordenar y transformar', code: 'sorted().map(n -> n * 10)' },
+      { id: 'sorted-limit', label: 'Ordenar y quedarse con 2', code: 'sorted().limit(2)' },
+    ],
+  },
+  {
+    slug: 'limit',
+    name: 'limit',
+    kind: 'intermedia',
+    traits: ['perezosa', 'con estado', 'cortocircuito'],
+    signature: 'Stream<T> limit(long maxSize)',
+    summary: 'Deja pasar como mucho N elementos y luego corta.',
+    points: [
+      'Es de cortocircuito: en cuanto tiene sus N elementos, la fuente deja de leer. Los que quedan nunca se procesan.',
+      'Por eso funciona con streams infinitos: `Stream.iterate(1, n -> n + 1).limit(5)`.',
+      'El orden importa: `limit(3).sorted()` ordena solo los 3 primeros, mientras que `sorted().limit(3)` lee todo y se queda con los 3 menores.',
+      '`limit(0)` no lee ningún elemento y un tamaño negativo lanza `IllegalArgumentException`.',
+    ],
+    variants: [
+      { id: 'filter-limit', label: 'Los 2 primeros pares', code: 'filter(…).limit(2)' },
+      { id: 'limit-sorted', label: 'Cortar y luego ordenar', code: 'limit(3).sorted()' },
+      { id: 'sorted-limit', label: 'Ordenar y luego cortar', code: 'sorted().limit(2)' },
+    ],
+  },
+
+  // ---------- Terminales ----------
+  {
+    slug: 'to-list',
+    name: 'toList',
+    kind: 'terminal',
+    traits: [],
+    signature: 'List<T> toList()',
+    summary: 'Recoge los elementos que llegan al final en una lista.',
+    points: [
+      'Al invocarla empieza todo el trabajo: hasta entonces las operaciones intermedias solo estaban apuntadas.',
+      'Existe desde Java 16 y devuelve una lista no modificable. Antes se usaba `collect(Collectors.toList())`, que no garantiza que lo sea.',
+      'Los elementos se añaden en orden de llegada, que en un stream secuencial es el orden de la fuente.',
+    ],
+    variants: [{ id: 'filter-map-toList', label: 'filter → map → toList', code: 'filter(…).map(…).toList()' }],
+  },
+  {
+    slug: 'for-each',
+    name: 'forEach',
+    kind: 'terminal',
+    traits: ['devuelve void'],
+    signature: 'void forEach(Consumer<? super T> action)',
+    receives: { name: 'Consumer', slug: 'consumer' },
+    summary: 'Ejecuta una acción con cada elemento que llega al final. No devuelve nada.',
+    points: [
+      'Su único efecto es lo que haga el Consumer: imprimir, guardar, enviar… Mira la consola debajo de las etapas.',
+      'Cada elemento llega a `forEach` en cuanto termina de recorrer el pipeline, no al final de todo.',
+      'En streams paralelos no garantiza el orden; si lo necesitas, usa `forEachOrdered`.',
+      'No lo uses para construir colecciones (`forEach(lista::add)`): usa `toList()` o `collect`.',
+    ],
+    variants: [
+      { id: 'forEach-print', label: 'Imprimir cada elemento', code: 'forEach(System.out::println)' },
+      { id: 'filter-forEach', label: 'Filtrar e imprimir', code: 'filter(…).forEach(…)' },
+    ],
+  },
+  {
+    slug: 'reduce',
+    name: 'reduce',
+    kind: 'terminal',
+    traits: [],
+    signature: 'T reduce(T identity, BinaryOperator<T> op)\nOptional<T> reduce(BinaryOperator<T> op)',
+    receives: { name: 'BinaryOperator', slug: 'binary-operator' },
+    summary: 'Resume todos los elementos en un único valor, combinándolos de dos en dos.',
+    points: [
+      'Mantiene un acumulador: en cada paso llama a `op(acumulador, elemento)` y el resultado pasa a ser el nuevo acumulador.',
+      'Con identidad empieza por ella y llama al operador una vez por elemento. Si el stream está vacío, devuelve la identidad.',
+      'Sin identidad, el primer elemento se convierte en el acumulador sin llamar al operador, y devuelve un `Optional` (vacío si no había elementos).',
+      'El operador debe ser asociativo y la identidad neutra (`0` para sumar, `1` para multiplicar) para que funcione también en paralelo.',
+    ],
+    variants: reduceVariants,
+  },
+];
+
+export const intermediateOps = operations.filter((op) => op.kind === 'intermedia');
+export const terminalOps = operations.filter((op) => op.kind === 'terminal');

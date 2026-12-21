@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BinaryOperatorPlayground from '../../components/functional/BinaryOperatorPlayground';
-import ReduceStreamDemo from '../../components/functional/ReduceStreamDemo';
+import PipelineExamples from '../../components/pipeline/PipelineExamples';
+import { reduceVariants } from '../../data/operations';
 import LessonPager from '../../components/LessonPager.astro';
 import '../../styles/lesson.css';
 
@@ -60,7 +61,7 @@ public interface BinaryOperator&lt;T&gt; extends BiFunction&lt;T, T, T&gt; &#123
         tres variantes paso a paso. Sin identidad, el primer elemento se convierte en el acumulador sin llamar al
         operador, y el resultado es un <code>Optional</code> porque el stream podría estar vacío.
       </p>
-      <ReduceStreamDemo client:visible />
+      <PipelineExamples client:visible variants={reduceVariants} legend="Elige la variante de reduce" />
       <p class="tip">
         <strong>¿Con o sin identidad?</strong> Con identidad (<code>reduce(0, Integer::sum)</code>) siempre hay
         resultado: si el stream está vacío, devuelve la identidad. Sin identidad (<code>reduce(Integer::sum)</code>)

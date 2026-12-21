@@ -17,8 +17,63 @@ interface Example {
 
 const asNumber = (v: Value) => v as number;
 const sum = (a: Value, b: Value) => asNumber(a) + asNumber(b);
+const isEven = (n: Value) => asNumber(n) % 2 === 0;
+const isLong = (s: Value) => String(s).length > 3;
 
 export const examples = {
+  // ---------- Sección Operaciones ----------
+  'filter-only': {
+    title: 'filter → toList',
+    run: () => SimStream.of(1, 2, 3, 4, 5, 6).filter('n -> n % 2 == 0', isEven).toList(),
+  },
+  'map-only': {
+    title: 'map → toList',
+    run: () =>
+      SimStream.of(1, 2, 3)
+        .map('n -> n * n', (n) => asNumber(n) * asNumber(n))
+        .toList(),
+  },
+  'peek-filter-toList': {
+    title: 'peek → filter → toList',
+    run: () =>
+      SimStream.of('Ana', 'Luis', 'Marta')
+        .peek('s -> System.out.println("visto: " + s)', (s) => `visto: ${s}`)
+        .filter('s -> s.length() > 3', isLong)
+        .toList(),
+  },
+  'sorted-map': {
+    title: 'sorted → map → toList',
+    run: () =>
+      SimStream.of(3, 1, 2)
+        .sorted()
+        .map('n -> n * 10', (n) => asNumber(n) * 10)
+        .toList(),
+  },
+  'sorted-limit': {
+    title: 'sorted → limit → toList',
+    run: () => SimStream.of(5, 3, 1, 4, 2).sorted().limit(2).toList(),
+  },
+  'filter-limit': {
+    title: 'filter → limit → toList',
+    run: () => SimStream.of(1, 2, 3, 4, 5, 6, 7, 8).filter('n -> n % 2 == 0', isEven).limit(2).toList(),
+  },
+  'limit-sorted': {
+    title: 'limit → sorted → toList',
+    run: () => SimStream.of(5, 3, 1, 4, 2).limit(3).sorted().toList(),
+  },
+  'forEach-print': {
+    title: 'forEach',
+    run: () => SimStream.of('Ana', 'Luis', 'Marta').forEach('System.out::println', (s) => String(s)),
+  },
+  'filter-forEach': {
+    title: 'filter → forEach',
+    run: () =>
+      SimStream.of('Ana', 'Luis', 'Marta')
+        .filter('s -> s.length() > 3', isLong)
+        .forEach('s -> System.out.println("Hola, " + s)', (s) => `Hola, ${s}`),
+  },
+
+  // ---------- Portada y lecciones ----------
   'filter-map-toList': {
     title: 'filter → map → toList',
     run: () =>
@@ -61,3 +116,11 @@ export const examples = {
 } as const satisfies Record<string, Example>;
 
 export type ExampleId = keyof typeof examples;
+
+/** Una opción del selector de ejemplos: solo datos serializables (Astro puede pasarlos a una isla). */
+export interface ExampleVariant {
+  readonly id: ExampleId;
+  readonly label: string;
+  /** Fragmento de código que distingue la variante. */
+  readonly code: string;
+}

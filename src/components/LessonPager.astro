@@ -1,16 +1,28 @@
 ---
 import { functionalInterfaces } from '../data/functionalInterfaces';
 
+interface PagerItem {
+  readonly slug: string;
+  readonly name: string;
+  /** Si es false, se muestra como "próximamente" sin enlace. Por defecto, true. */
+  readonly available?: boolean;
+}
+
 interface Props {
   /** slug de la lección actual (p. ej. 'consumer'). */
   slug: string;
+  /** Lecciones de la sección, en orden. Por defecto, las interfaces funcionales. */
+  items?: readonly PagerItem[];
+  /** Ruta de la sección bajo `base`. */
+  section?: string;
 }
 
+const { slug, items = functionalInterfaces, section = 'interfaces-funcionales' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const index = functionalInterfaces.findIndex((fi) => fi.slug === Astro.props.slug);
-const prev = index > 0 ? functionalInterfaces[index - 1] : undefined;
-const next = index >= 0 ? functionalInterfaces[index + 1] : undefined;
-const href = (slug: string) => `${base}interfaces-funcionales/${slug}/`;
+const index = items.findIndex((item) => item.slug === slug);
+const prev = index > 0 ? items[index - 1] : undefined;
+const next = index >= 0 ? items[index + 1] : undefined;
+const href = (s: string) => `${base}${section}/${s}/`;
 ---
 
 <nav aria-label="Lecciones" class="pager">
@@ -27,7 +39,7 @@ const href = (slug: string) => `${base}interfaces-funcionales/${slug}/`;
   <div class="next">
     {
       next &&
-        (next.available ? (
+        (next.available !== false ? (
           <a href={href(next.slug)} rel="next">
             <span class="dir">Siguiente →</span>
             <code>{next.name}</code>

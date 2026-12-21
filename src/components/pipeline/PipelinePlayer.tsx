@@ -25,6 +25,9 @@ export default function PipelinePlayer({ exampleId }: Props) {
   const speedId = useId();
 
   const activeStage = snapshot.current ? stageOfEvent(snapshot.current, terminalStage) : null;
+  // Panel de consola solo si algún Consumer imprime (peek / forEach).
+  const printsToConsole = trace.events.some((e) => e.type === 'peek' || e.type === 'consume');
+  const printedNow = snapshot.current?.type === 'peek' || snapshot.current?.type === 'consume';
   const narration = snapshot.current
     ? describeEvent(snapshot.current, trace.definition)
     : 'Pulsa «Reproducir» o «Siguiente». Todavía no ha ocurrido nada: sin operación terminal, un stream no hace ningún trabajo.';
@@ -54,6 +57,23 @@ export default function PipelinePlayer({ exampleId }: Props) {
       </div>
 
       <StageLanes definition={trace.definition} snapshot={snapshot} />
+
+      {printsToConsole ? (
+        <div className={styles.consolePanel}>
+          <p className={styles.panelTitle}>Consola (System.out)</p>
+          {snapshot.printed.length === 0 ? (
+            <p className={styles.consoleEmpty}>(todavía no se ha impreso nada)</p>
+          ) : (
+            <ol className={styles.console}>
+              {snapshot.printed.map((line, i) => (
+                <li key={i} className={i === snapshot.printed.length - 1 && printedNow ? styles.consoleFresh : undefined}>
+                  {line}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      ) : null}
 
       <div className={styles.controls} role="group" aria-label="Controles de reproducción">
         <button type="button" onClick={player.reset} disabled={player.step === 0} aria-label="Reiniciar">

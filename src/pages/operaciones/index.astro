@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { intermediateOps, terminalOps, type OperationLesson } from '../../data/operations';
+import '../../styles/lesson.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const groups: { id: string; title: string; text: string; ops: readonly OperationLesson[] }[] = [
+  {
+    id: 'intermedias',
+    title: 'Operaciones intermedias',
+    text: 'Devuelven otro Stream y son perezosas: solo se apuntan. Se pueden encadenar tantas como quieras.',
+    ops: intermediateOps,
+  },
+  {
+    id: 'terminales',
+    title: 'Operaciones terminales',
+    text: 'Ponen el pipeline en marcha y producen el resultado (o un efecto). Después, el stream ya no se puede reutilizar.',
+    ops: terminalOps,
+  },
+];
+---
+
+<BaseLayout
+  title="Operaciones · Java Stream Explorer"
+  description="filter, map, peek, sorted, limit, toList, forEach y reduce, explicadas paso a paso."
+>
+  <div class="lesson">
+    <header class="intro">
+      <p class="eyebrow">Operaciones</p>
+      <h1>Cada operación, paso a paso</h1>
+      <p class="lead">
+        Elige una operación para ver en el visor cómo procesa los elementos. Las etiquetas te dicen cómo se comporta:
+      </p>
+      <dl class="legend">
+        <div><dt><span class="badge">sin estado</span></dt><dd>Decide con cada elemento por separado.</dd></div>
+        <div>
+          <dt><span class="badge">con estado</span></dt><dd>Necesita recordar elementos anteriores (o verlos todos).</dd>
+        </div>
+        <div>
+          <dt><span class="badge">cortocircuito</span></dt><dd>Puede terminar sin leer toda la fuente.</dd>
+        </div>
+      </dl>
+    </header>
+
+    {
+      groups.map((group) => (
+        <section aria-labelledby={group.id}>
+          <h2 id={group.id}>{group.title}</h2>
+          <p>{group.text}</p>
+          <ul class="op-cards">
+            {group.ops.map((op) => (
+              <li class="op-card">
+                <h3>
+                  <a href={`${base}operaciones/${op.slug}/`}>
+                    <code>{op.name}</code>
+                  </a>
+                </h3>
+                <p>{op.summary}</p>
+                {op.traits.length > 0 && (
+                  <ul class="badges" aria-label="Características">
+                    {op.traits.map((t) => (
+                      <li class="badge">{t}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .legend {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+  }
+
+  .legend div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .legend dd {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .op-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .op-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .op-card:has(a:hover),
+  .op-card:has(a:focus-visible) {
+    border-color: var(--accent);
+  }
+
+  .op-card h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .op-card h3 code {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .op-card a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Toda la tarjeta es clicable; el enlace real sigue siendo el título. */
+  .op-card a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .op-card p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+</style>

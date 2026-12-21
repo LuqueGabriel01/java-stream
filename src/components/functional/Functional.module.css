@@ -633,7 +633,3 @@
   font-weight: 600;
 }
 
-.reduceDemo {
-  display: grid;
-  gap: var(--space-4);
-}

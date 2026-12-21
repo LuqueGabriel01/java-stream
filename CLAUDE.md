@@ -54,19 +54,25 @@ src/
                            rechaza composiciones con tipos incompatibles
       binaryOperator.ts    BinaryOperator: apply, comprobación de asociatividad y conmutatividad
     *.test.ts      Tests
-  examples/      Pipelines predefinidos para PipelinePlayer (contienen lambdas): filter-map-toList, two-filters,
-                 two-maps, reduce-identity, reduce-optional, reduce-empty. Cada uno define `run()` con su terminal
-  data/          Datos estáticos (catálogo de lecciones de interfaces funcionales)
-  components/    Componentes React (solo presentación)
-    pipeline/      Visor paso a paso (PipelinePlayer + usePlayer)
+  examples/      Pipelines predefinidos para el visor (contienen lambdas). Cada uno define `run()` con su
+                 terminal (toList, forEach, reduce…). También el tipo `ExampleVariant` (id + etiqueta + código).
+                 examples.test.ts comprueba que cada ejemplo enseña lo que afirma su página.
+  data/          Datos estáticos
+    functionalInterfaces.ts  Catálogo de lecciones de interfaces funcionales
+    operations.ts            Contenido de la sección Operaciones (genera una página por entrada).
+                             En los textos, `código` entre acentos graves → <code> (RichText.astro)
+  components/    Componentes React (solo presentación) y Astro compartidos
+    pipeline/      PipelinePlayer + usePlayer (visor paso a paso, con panel de consola si hay peek/forEach)
+                   PipelineExamples: visor con selector de variantes (props serializables)
     functional/    FunctionalMachine (entra → caja → sale, REUTILIZABLE para todas las interfaces)
                    + islas por lección (SupplierPlayground, OptionalFallbackDemo,
                      ConsumerPlayground, ConsumerStreamDemo, PredicatePlayground,
-                     FunctionPlayground, BinaryOperatorPlayground, ReduceStreamDemo)
-                   Las lecciones pueden reutilizar PipelinePlayer con un exampleId propio.
-    LessonPager.astro  Anterior / siguiente lección (lee data/functionalInterfaces.ts)
+                     FunctionPlayground, BinaryOperatorPlayground)
+    LessonPager.astro  Anterior / siguiente (por defecto interfaces funcionales; acepta `items` y `section`)
+    RichText.astro     Texto con `código` → <code>
   layouts/       BaseLayout.astro (cabecera, nav, skip link, pie)
   pages/         Rutas Astro
+    operaciones/             index + [slug].astro (getStaticPaths desde data/operations.ts)
     interfaces-funcionales/  index + una página por interfaz (supplier, consumer, predicate, function, binary-operator)
   styles/
     global.css     Tokens de diseño y estilos base
@@ -156,6 +162,8 @@ Si se añade una operación, documentar aquí su equivalente en el JDK y testear
   - [x] Predicate (+ and/or con cortocircuito, filter en PipelinePlayer, Predicate.not)
   - [x] Function (+ andThen vs compose, map en PipelinePlayer, UnaryOperator/BiFunction/ToIntFunction)
   - [x] BinaryOperator (+ reduce con/sin identidad en el motor, asociatividad, identidad neutra)
-- [ ] **Fase 4:** Visor de pipeline con más ejemplos (sorted, limit, cortocircuito).
+- [x] **Fase 4:** Sección Operaciones: una página por operación (filter, map, peek, sorted, limit, toList,
+  forEach, reduce) con el visor y varios ejemplos; consola en el visor para peek/forEach.
+  Para añadir una operación: ejemplo(s) en `src/examples`, entrada en `data/operations.ts` y test en examples.test.ts.
 - [ ] **Fase 5:** Playground para encadenar operaciones predefinidas.
 - [ ] Ajustar estilo a las imágenes de `referencias/` (aún no aportadas). Inspiración: protocol-explorer-alpha.vercel.app (no copiar).

@@ -1,0 +1,14 @@
+---
+/**
+ * Pinta un texto plano convirtiendo lo que va entre `acentos graves` en <code>.
+ * Así los datos (src/data/*.ts) pueden llevar código sin escribir HTML, y los
+ * espacios alrededor de <code> se conservan (no hay saltos de línea que Astro recorte).
+ */
+interface Props {
+  text: string;
+}
+
+const parts = Astro.props.text.split('`');
+---
+
+{parts.map((part, i) => (i % 2 === 1 ? <code>{part}</code> : part))}

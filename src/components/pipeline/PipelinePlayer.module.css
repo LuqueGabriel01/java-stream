@@ -344,3 +344,98 @@
   border-color: var(--accent);
   background: rgb(245 165 36 / 0.12);
 }
+
+/* ---------- Consola (peek / forEach) ---------- */
+.consolePanel {
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.consoleEmpty {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.console {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  list-style: none;
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.875rem;
+  background: #05070b;
+  border-radius: var(--radius-sm);
+}
+
+.console li::before {
+  content: '> ';
+  color: var(--text-muted);
+}
+
+.consoleFresh {
+  color: var(--success);
+  animation: enter var(--anim) ease-out both;
+}
+
+/* ---------- Selector de ejemplos (PipelineExamples) ---------- */
+.examples {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.variants {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 48rem) {
+  .variants {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}
+
+.variants legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.variant {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.variant:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.variant input {
+  margin-top: 0.3rem;
+  accent-color: var(--accent);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.variant span {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.variant code {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}

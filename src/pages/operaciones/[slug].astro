@@ -1,0 +1,79 @@
+---
+/**
+ * Plantilla de las páginas de operaciones. Astro genera una página estática
+ * por cada entrada de src/data/operations.ts (getStaticPaths) al compilar.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PipelineExamples from '../../components/pipeline/PipelineExamples';
+import LessonPager from '../../components/LessonPager.astro';
+import RichText from '../../components/RichText.astro';
+import { operations, type OperationLesson } from '../../data/operations';
+import '../../styles/lesson.css';
+
+export function getStaticPaths() {
+  return operations.map((op) => ({ params: { slug: op.slug }, props: { op } }));
+}
+
+interface Props {
+  op: OperationLesson;
+}
+
+const { op } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const kindText = op.kind === 'intermedia' ? 'Operación intermedia' : 'Operación terminal';
+---
+
+<BaseLayout title={`${op.name} · Operaciones · Java Stream Explorer`} description={`${op.name}: ${op.summary}`}>
+  <nav aria-label="Ruta de navegación" class="breadcrumb">
+    <ol>
+      <li><a href={`${base}operaciones/`}>Operaciones</a></li>
+      <li aria-current="page"><code>{op.name}</code></li>
+    </ol>
+  </nav>
+
+  <article class="lesson">
+    <header class="intro">
+      <p class="eyebrow">{kindText}</p>
+      <h1><code>{op.name}</code></h1>
+      <p class="lead">{op.summary}</p>
+      <ul class="badges" aria-label="Características">
+        <li class:list={['badge', op.kind === 'terminal' ? 'badge-terminal' : 'badge-intermediate']}>{op.kind}</li>
+        {op.traits.map((t) => <li class="badge">{t}</li>)}
+      </ul>
+      <pre class="signature"><code>{op.signature}</code></pre>
+      {
+        op.receives && (
+          <p class="receives">
+            Recibe un <a href={`${base}interfaces-funcionales/${op.receives.slug}/`}>
+              <code>{op.receives.name}</code>
+            </a>. Repasa su lección si no tienes claro qué entra y qué sale.
+          </p>
+        )
+      }
+    </header>
+
+    <section aria-labelledby="paso-a-paso">
+      <h2 id="paso-a-paso">Míralo paso a paso</h2>
+      <p>
+        Usa «Siguiente» para avanzar evento a evento y fíjate en qué línea del código se resalta.
+        {op.variants.length > 1 ? ' Prueba también los otros ejemplos.' : ''}
+      </p>
+      <PipelineExamples client:visible variants={op.variants} />
+    </section>
+
+    <section aria-labelledby="claves">
+      <h2 id="claves">Claves</h2>
+      <ul class="points">
+        {
+          op.points.map((point) => (
+            <li>
+              <RichText text={point} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </article>
+
+  <LessonPager slug={op.slug} items={operations} section="operaciones" />
+</BaseLayout>

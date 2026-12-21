@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PipelinePlayer from '../components/pipeline/PipelinePlayer';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <BaseLayout title="Java Stream Explorer · Inicio">
@@ -23,6 +25,9 @@ import PipelinePlayer from '../components/pipeline/PipelinePlayer';
     </p>
     {/* client:visible → el JS de esta isla solo se descarga cuando el visor entra en pantalla */}
     <PipelinePlayer client:visible exampleId="filter-map-toList" />
+    <p class="more">
+      <a href={`${base}operaciones/`}>Ver cada operación paso a paso →</a>
+    </p>
   </section>
 </BaseLayout>
 
@@ -57,6 +62,11 @@ import PipelinePlayer from '../components/pipeline/PipelinePlayer';
 
   .demo h2 {
     font-size: clamp(1.3rem, 2vw + 0.8rem, 1.75rem);
+  }
+
+  .more {
+    margin-top: var(--space-4);
+    font-weight: 600;
   }
 
   .demo > p {
