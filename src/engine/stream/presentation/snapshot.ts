@@ -1,5 +1,5 @@
-import { printedLines } from './simulate';
-import type { Item, StageIndex, Trace, TraceEvent, Value } from './types';
+import { printedLines } from '@/engine/stream/simulation/simulate';
+import type { Item, StageIndex, Trace, TraceEvent, Value } from '@/engine/stream/simulation/types';
 
 /** Qué le pasa a la ficha visible en el paso actual. */
 export type TokenStatus =

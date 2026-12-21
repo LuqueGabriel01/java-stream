@@ -4,9 +4,9 @@ import {
   sameObject,
   supplierExamples,
   type SupplierExampleId,
-} from '@/engine/functional/supplier';
-import { FunctionalMachine } from './FunctionalMachine';
-import ui from './shared.module.css';
+} from '@/engine/functional/supplier/supplier';
+import { FunctionalMachine } from '@/components/functional/shared/FunctionalMachine';
+import ui from '@/components/functional/shared/shared.module.css';
 import styles from './SupplierPlayground.module.css';
 
 const ORDER: readonly SupplierExampleId[] = ['constant', 'counter', 'newList'];

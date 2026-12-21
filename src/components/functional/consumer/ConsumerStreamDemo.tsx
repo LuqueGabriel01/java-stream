@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { SimStream, printedLines, type Value } from '@/engine/stream';
-import ui from './shared.module.css';
+import ui from '@/components/functional/shared/shared.module.css';
 import styles from './Consumer.module.css';
 
 const PEEK = 's -> System.out.println("peek: " + s)';

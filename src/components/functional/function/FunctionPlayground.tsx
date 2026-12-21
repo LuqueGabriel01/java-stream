@@ -5,9 +5,9 @@ import {
   functionExamples,
   type FnValue,
   type FunctionExampleId,
-} from '@/engine/functional/function';
-import { FunctionalMachine } from './FunctionalMachine';
-import ui from './shared.module.css';
+} from '@/engine/functional/function/function';
+import { FunctionalMachine } from '@/components/functional/shared/FunctionalMachine';
+import ui from '@/components/functional/shared/shared.module.css';
 import styles from './FunctionPlayground.module.css';
 
 const ORDER: readonly FunctionExampleId[] = ['length', 'andThen', 'compose', 'types'];

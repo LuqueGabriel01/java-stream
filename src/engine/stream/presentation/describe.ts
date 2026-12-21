@@ -1,4 +1,4 @@
-import type { PipelineDefinition, Reduction, TraceEvent, Value } from './types';
+import type { PipelineDefinition, Reduction, TraceEvent, Value } from '@/engine/stream/simulation/types';
 
 export function formatValue(v: Value): string {
   return typeof v === 'string' ? `"${v}"` : String(v);

@@ -1,5 +1,5 @@
 /** Utilidades compartidas por los tests del motor de streams (no se usa en la web). */
-import type { TraceEvent, Value } from './types';
+import type { TraceEvent, Value } from '@/engine/stream/simulation/types';
 
 /** Representación compacta de la traza para comparar órdenes de ejecución. */
 export function compact(events: readonly TraceEvent[]): string[] {

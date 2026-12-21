@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { SimStream } from './stream';
-import type { Value } from './types';
+import { SimStream } from '@/engine/stream/simulation/stream';
+import type { Value } from '@/engine/stream/simulation/types';
 import { compact, isEven, times10 } from './testUtils';
 
 // Operaciones con estado y cortocircuito: sorted, limit y sus combinaciones.

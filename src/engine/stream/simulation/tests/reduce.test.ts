@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { SimStream } from './stream';
-import type { Value } from './types';
+import { SimStream } from '@/engine/stream/simulation/stream';
+import type { Value } from '@/engine/stream/simulation/types';
 import { compact } from './testUtils';
 
 // reduce con y sin identidad (BinaryOperator).

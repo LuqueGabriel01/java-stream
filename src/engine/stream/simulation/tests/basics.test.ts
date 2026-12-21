@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { SimStream } from './stream';
-import { simulate } from './simulate';
+import { SimStream } from '@/engine/stream/simulation/stream';
+import { simulate } from '@/engine/stream/simulation/simulate';
 import { compact, isEven, times10 } from './testUtils';
 
 // Pereza, procesamiento elemento a elemento (filter/map) y uso directo de simulate.

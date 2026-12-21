@@ -4,9 +4,9 @@ import {
   predicateExamples,
   testCallCode,
   type PredicateExampleId,
-} from '@/engine/functional/predicate';
-import { FunctionalMachine } from './FunctionalMachine';
-import ui from './shared.module.css';
+} from '@/engine/functional/predicate/predicate';
+import { FunctionalMachine } from '@/components/functional/shared/FunctionalMachine';
+import ui from '@/components/functional/shared/shared.module.css';
 import styles from './PredicatePlayground.module.css';
 
 const ORDER: readonly PredicateExampleId[] = ['lambda', 'and', 'or', 'negate'];

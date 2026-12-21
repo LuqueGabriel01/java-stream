@@ -4,9 +4,9 @@ import {
   EMPTY_WORLD,
   consumerExamples,
   type ConsumerExampleId,
-} from '@/engine/functional/consumer';
-import { FunctionalMachine } from './FunctionalMachine';
-import ui from './shared.module.css';
+} from '@/engine/functional/consumer/consumer';
+import { FunctionalMachine } from '@/components/functional/shared/FunctionalMachine';
+import ui from '@/components/functional/shared/shared.module.css';
 import styles from './Consumer.module.css';
 
 const ORDER: readonly ConsumerExampleId[] = ['print', 'addToList', 'andThen'];

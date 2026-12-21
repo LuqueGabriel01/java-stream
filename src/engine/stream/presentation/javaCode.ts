@@ -1,4 +1,4 @@
-import type { StageIndex, Trace, TraceEvent, Value } from './types';
+import type { StageIndex, Trace, TraceEvent, Value } from '@/engine/stream/simulation/types';
 
 export interface CodeLine {
   /** Etapa del pipeline a la que corresponde la línea (para resaltarla). */

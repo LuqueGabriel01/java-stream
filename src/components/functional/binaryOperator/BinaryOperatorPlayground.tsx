@@ -6,9 +6,9 @@ import {
   commutativity,
   formatBin,
   type BinaryOpExampleId,
-} from '@/engine/functional/binaryOperator';
-import { FunctionalMachine } from './FunctionalMachine';
-import ui from './shared.module.css';
+} from '@/engine/functional/binaryOperator/binaryOperator';
+import { FunctionalMachine } from '@/components/functional/shared/FunctionalMachine';
+import ui from '@/components/functional/shared/shared.module.css';
 import styles from './BinaryOperatorPlayground.module.css';
 
 const ORDER: readonly BinaryOpExampleId[] = ['sum', 'max', 'concat', 'subtract'];

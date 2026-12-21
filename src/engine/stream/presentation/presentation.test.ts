@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { SimStream } from './stream';
+import { SimStream } from '@/engine/stream/simulation/stream';
 import { snapshotAt } from './snapshot';
 import { toJavaLines, stageOfEvent } from './javaCode';
 import { describeEvent } from './describe';
-import type { Value } from './types';
+import type { Value } from '@/engine/stream/simulation/types';
 
 const trace = SimStream.of(1, 2, 3, 4)
   .filter('n -> n % 2 == 0', (v: Value) => (v as number) % 2 === 0)

@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import PipelinePlayer from './PipelinePlayer';
+import PipelinePlayer from '@/components/stream/player/PipelinePlayer';
 import type { ExampleId, ExampleVariant } from '@/data/streamExamples';
 import styles from './PipelineExamples.module.css';
 
