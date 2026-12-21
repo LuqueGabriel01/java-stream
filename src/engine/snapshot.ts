@@ -1,8 +1,16 @@
 import { printedLines } from './simulate';
-import type { Item, StageIndex, Trace, TraceEvent } from './types';
+import type { Item, StageIndex, Trace, TraceEvent, Value } from './types';
 
 /** Qué le pasa a la ficha visible en el paso actual. */
-export type TokenStatus = 'arriving' | 'passed' | 'dropped' | 'transformed' | 'peeked' | 'collected' | 'consumed';
+export type TokenStatus =
+  | 'arriving'
+  | 'passed'
+  | 'dropped'
+  | 'transformed'
+  | 'peeked'
+  | 'collected'
+  | 'consumed'
+  | 'accumulated';
 
 export interface Token {
   readonly item: Item;
@@ -30,6 +38,8 @@ export interface Snapshot {
   /** Contenido del buffer de cada `sorted`, por etapa. */
   readonly buffers: ReadonlyMap<StageIndex, readonly Item[]>;
   readonly collected: readonly Item[];
+  /** Acumulador de reduce (null = aún sin valor, o stream vacío sin identidad). */
+  readonly accumulator: Value | null;
   /** Salida de consola acumulada (peek / forEach). */
   readonly printed: readonly string[];
 }
@@ -50,6 +60,9 @@ function tokenFor(event: TraceEvent): Token | null {
       return { item: event.item, stage: event.stage, status: event.passed ? 'passed' : 'dropped' };
     case 'collect':
       return { item: event.item, stage: event.stage, status: 'collected' };
+    case 'reduce-first':
+    case 'accumulate':
+      return { item: event.item, stage: event.stage, status: 'accumulated' };
     default:
       return null;
   }
@@ -62,6 +75,7 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
   let pulled = 0;
   let cancelled = false;
   let collected: readonly Item[] = [];
+  let accumulator: Value | null = null;
 
   for (let i = 0; i < clamped; i++) {
     const e = events[i]!;
@@ -70,6 +84,9 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
     else if (e.type === 'buffer') buffers.set(e.stage, e.buffered);
     else if (e.type === 'collect') collected = e.collected;
     else if (e.type === 'sort') buffers.set(e.stage, e.items);
+    else if (e.type === 'reduce-init') accumulator = e.value;
+    else if (e.type === 'reduce-first') accumulator = e.item.value;
+    else if (e.type === 'accumulate') accumulator = e.after;
   }
 
   // Al emitir desde sorted, el elemento sale del buffer.
@@ -99,6 +116,7 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
     token: current ? tokenFor(current) : null,
     buffers,
     collected,
+    accumulator,
     printed: printedLines(events, clamped),
   };
 }

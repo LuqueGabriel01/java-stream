@@ -309,3 +309,38 @@
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+/* ---------- reduce ---------- */
+.accumulator {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.accumulatorValue {
+  justify-self: start;
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: rgb(245 165 36 / 0.12);
+  animation: enter var(--anim) ease-out both;
+}
+
+.formula {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.85rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  animation: enter var(--anim) ease-out both;
+}
+
+.token_accumulated {
+  border-color: var(--accent);
+  background: rgb(245 165 36 / 0.12);
+}

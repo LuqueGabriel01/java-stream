@@ -32,9 +32,21 @@ export type IntermediateOp =
   | { readonly kind: 'sorted'; readonly code: string; readonly comparator?: (a: Value, b: Value) => number }
   | { readonly kind: 'limit'; readonly code: string; readonly maxSize: number };
 
+/** Un `BinaryOperator<T>` simulado: combina el acumulador con el siguiente elemento. */
+export type SimBinaryOperator = (acc: Value, next: Value) => Value;
+
 export type TerminalOp =
   | { readonly kind: 'toList'; readonly code: string }
-  | { readonly kind: 'forEach'; readonly code: string; readonly action: SimConsumer };
+  | { readonly kind: 'forEach'; readonly code: string; readonly action: SimConsumer }
+  /** `T reduce(T identity, BinaryOperator<T> accumulator)` */
+  | { readonly kind: 'reduce'; readonly code: string; readonly identity: Value; readonly accumulator: SimBinaryOperator }
+  /** `Optional<T> reduce(BinaryOperator<T> accumulator)` */
+  | { readonly kind: 'reduceOptional'; readonly code: string; readonly accumulator: SimBinaryOperator };
+
+/** Resultado de una reducción: valor directo (con identidad) u Optional (sin identidad). */
+export type Reduction =
+  | { readonly kind: 'value'; readonly value: Value }
+  | { readonly kind: 'optional'; readonly value: Value | null };
 
 /** Descripción inmutable de un pipeline: fuente + intermedias + terminal. */
 export interface PipelineDefinition {
@@ -74,8 +86,23 @@ export type TraceEvent =
   | { readonly type: 'collect'; readonly stage: StageIndex; readonly item: Item; readonly collected: readonly Item[] }
   /** `forEach` entrega el elemento a su Consumer. */
   | { readonly type: 'consume'; readonly stage: StageIndex; readonly item: Item; readonly printed: string }
-  /** Fin de la operación terminal con su resultado (vacío para `forEach`, que es void). */
-  | { readonly type: 'end'; readonly result: readonly Value[] };
+  /** `reduce(identidad, op)`: el acumulador arranca con la identidad antes de leer nada. */
+  | { readonly type: 'reduce-init'; readonly stage: StageIndex; readonly value: Value }
+  /** `reduce(op)` sin identidad: el primer elemento se convierte en acumulador SIN llamar a op. */
+  | { readonly type: 'reduce-first'; readonly stage: StageIndex; readonly item: Item }
+  /** Se llama a `op.apply(before, item)` y el resultado pasa a ser el acumulador. */
+  | {
+      readonly type: 'accumulate';
+      readonly stage: StageIndex;
+      readonly item: Item;
+      readonly before: Value;
+      readonly after: Value;
+    }
+  /**
+   * Fin de la operación terminal. `result` es la lista (solo `toList`; vacía en `forEach`/`reduce`)
+   * y `reduction` el resultado de `reduce` (null en el resto).
+   */
+  | { readonly type: 'end'; readonly result: readonly Value[]; readonly reduction: Reduction | null };
 
 export type TraceEventType = TraceEvent['type'];
 
@@ -83,4 +110,5 @@ export interface Trace {
   readonly definition: PipelineDefinition;
   readonly events: readonly TraceEvent[];
   readonly result: readonly Value[];
+  readonly reduction: Reduction | null;
 }

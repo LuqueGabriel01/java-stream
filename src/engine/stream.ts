@@ -1,12 +1,20 @@
 import { simulate } from './simulate';
-import type { IntermediateOp, PipelineDefinition, SimConsumer, TerminalOp, Trace, Value } from './types';
+import type {
+  IntermediateOp,
+  PipelineDefinition,
+  SimBinaryOperator,
+  SimConsumer,
+  TerminalOp,
+  Trace,
+  Value,
+} from './types';
 
 /**
  * API fluida parecida a `java.util.stream.Stream`.
  *
  * Igual que en Java, las operaciones intermedias solo *describen* el pipeline
  * (devuelven un objeto nuevo e inmutable) y no ejecutan ninguna lambda.
- * Todo el trabajo ocurre al llamar a una operación terminal (`toList()` o `forEach()`).
+ * Todo el trabajo ocurre al llamar a una operación terminal (`toList()`, `forEach()` o `reduce()`).
  *
  * El primer argumento de cada operación es la lambda tal como se escribiría
  * en Java, para mostrarla en el código resaltado.
@@ -21,6 +29,15 @@ export class SimStream {
   static of(...values: Value[]): SimStream {
     const args = values.map((v) => (typeof v === 'string' ? JSON.stringify(v) : String(v))).join(', ');
     return new SimStream(values, `Stream.of(${args})`, []);
+  }
+
+  /**
+   * Stream vacío. Se muestra como `Stream.<Integer>empty()` porque en Java
+   * `Stream.of()` sin argumentos infiere `Object` y operaciones como
+   * `reduce(Integer::sum)` no compilarían.
+   */
+  static empty(javaType: 'Integer' | 'String' = 'Integer'): SimStream {
+    return new SimStream([], `Stream.<${javaType}>empty()`, []);
   }
 
   private with(op: IntermediateOp): SimStream {
@@ -70,5 +87,27 @@ export class SimStream {
   /** Operación terminal que entrega cada elemento a un Consumer. Devuelve void (traza sin resultado). */
   forEach(lambda: string, action: SimConsumer): Trace {
     return simulate(this.forEachDefinition(lambda, action));
+  }
+
+  reduceDefinition(identity: Value, lambda: string, accumulator: SimBinaryOperator): PipelineDefinition {
+    const id = typeof identity === 'string' ? JSON.stringify(identity) : String(identity);
+    return this.definition({ kind: 'reduce', code: `reduce(${id}, ${lambda})`, identity, accumulator });
+  }
+
+  /** `T reduce(T identity, BinaryOperator<T> accumulator)`: resultado en `trace.reduction`. */
+  reduce(identity: Value, lambda: string, accumulator: SimBinaryOperator): Trace {
+    return simulate(this.reduceDefinition(identity, lambda, accumulator));
+  }
+
+  reduceOptionalDefinition(lambda: string, accumulator: SimBinaryOperator): PipelineDefinition {
+    return this.definition({ kind: 'reduceOptional', code: `reduce(${lambda})`, accumulator });
+  }
+
+  /**
+   * `Optional<T> reduce(BinaryOperator<T> accumulator)`. En Java ambas se llaman `reduce`;
+   * aquí tienen nombres distintos porque TypeScript no distingue bien esas sobrecargas.
+   */
+  reduceOptional(lambda: string, accumulator: SimBinaryOperator): Trace {
+    return simulate(this.reduceOptionalDefinition(lambda, accumulator));
   }
 }

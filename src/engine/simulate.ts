@@ -1,4 +1,4 @@
-import type { IntermediateOp, Item, PipelineDefinition, TerminalOp, Trace, TraceEvent, Value } from './types';
+import type { IntermediateOp, Item, PipelineDefinition, Reduction, TerminalOp, Trace, TraceEvent, Value } from './types';
 
 /**
  * Réplica simplificada del modelo interno de `java.util.stream`.
@@ -30,7 +30,12 @@ export function naturalOrder(a: Value, b: Value): number {
   return 0;
 }
 
-function createTerminalSink(terminal: TerminalOp, stage: number, emit: Emit, collected: Item[]): Sink {
+/** El sink terminal además expone el resultado de la reducción (si la hay). */
+interface TerminalSink extends Sink {
+  reduction(): Reduction | null;
+}
+
+function createTerminalSink(terminal: TerminalOp, stage: number, emit: Emit, collected: Item[]): TerminalSink {
   switch (terminal.kind) {
     case 'toList':
       return {
@@ -41,6 +46,7 @@ function createTerminalSink(terminal: TerminalOp, stage: number, emit: Emit, col
         },
         end() {},
         cancellationRequested: () => false,
+        reduction: () => null,
       };
 
     case 'forEach':
@@ -52,7 +58,56 @@ function createTerminalSink(terminal: TerminalOp, stage: number, emit: Emit, col
         },
         end() {},
         cancellationRequested: () => false,
+        reduction: () => null,
       };
+
+    case 'reduce': {
+      // Equivale a ReduceOps.makeRef(seed, reducer, combiner):
+      //   begin() { state = seed; }   accept(t) { state = reducer.apply(state, t); }
+      let state: Value = terminal.identity;
+      return {
+        begin() {
+          state = terminal.identity;
+          emit({ type: 'reduce-init', stage, value: state });
+        },
+        accept(item) {
+          const before = state;
+          state = terminal.accumulator(before, item.value);
+          emit({ type: 'accumulate', stage, item, before, after: state });
+        },
+        end() {},
+        cancellationRequested: () => false,
+        reduction: () => ({ kind: 'value', value: state }),
+      };
+    }
+
+    case 'reduceOptional': {
+      // Equivale a ReduceOps.makeRef(operator):
+      //   accept(t) { if (empty) { empty = false; state = t; } else { state = operator.apply(state, t); } }
+      //   get() → empty ? Optional.empty() : Optional.of(state)
+      let empty = true;
+      let state: Value | null = null;
+      return {
+        begin() {
+          empty = true;
+          state = null;
+        },
+        accept(item) {
+          if (empty || state === null) {
+            empty = false;
+            state = item.value;
+            emit({ type: 'reduce-first', stage, item });
+          } else {
+            const before: Value = state;
+            state = terminal.accumulator(before, item.value);
+            emit({ type: 'accumulate', stage, item, before, after: state });
+          }
+        },
+        end() {},
+        cancellationRequested: () => false,
+        reduction: () => ({ kind: 'optional', value: empty ? null : state }),
+      };
+    }
   }
 }
 
@@ -161,7 +216,8 @@ export function simulate(definition: PipelineDefinition): Trace {
   }
 
   // Se encadenan los sinks de atrás hacia delante, como hace AbstractPipeline.wrapSink.
-  let sink = createTerminalSink(definition.terminal, ops.length, emit, collected);
+  const terminalSink = createTerminalSink(definition.terminal, ops.length, emit, collected);
+  let sink: Sink = terminalSink;
   for (let i = ops.length - 1; i >= 0; i--) {
     sink = createOpSink(ops[i]!, i, sink, emit);
   }
@@ -183,8 +239,9 @@ export function simulate(definition: PipelineDefinition): Trace {
   sink.end();
 
   const result = collected.map((it) => it.value);
-  emit({ type: 'end', result });
-  return { definition, events, result };
+  const reduction = terminalSink.reduction();
+  emit({ type: 'end', result, reduction });
+  return { definition, events, result, reduction };
 }
 
 /** Lo que habría impreso System.out.println, en orden, hasta el evento `upTo` (excluido). */

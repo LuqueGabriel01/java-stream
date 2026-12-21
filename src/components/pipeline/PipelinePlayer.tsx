@@ -17,7 +17,7 @@ interface Props {
 export default function PipelinePlayer({ exampleId }: Props) {
   const example = examples[exampleId];
   // La traza se calcula una sola vez: reproducir = moverse por esta lista.
-  const trace = useMemo(() => example.pipeline.toList(), [example]);
+  const trace = useMemo(() => example.run(), [example]);
   const lines = useMemo(() => toJavaLines(trace), [trace]);
   const player = usePlayer(trace.events.length);
   const snapshot = snapshotAt(trace, player.step);

@@ -626,3 +626,14 @@
 .chainFn code {
   color: var(--accent);
 }
+
+/* ---------- BinaryOperator ---------- */
+.propertyTitle {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+}
+
+.reduceDemo {
+  display: grid;
+  gap: var(--space-4);
+}

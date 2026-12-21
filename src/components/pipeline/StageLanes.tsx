@@ -1,4 +1,4 @@
-import { formatValue, type PipelineDefinition, type Snapshot, type Token } from '../../engine';
+import { formatReduction, formatValue, type PipelineDefinition, type Snapshot, type Token } from '../../engine';
 import styles from './PipelinePlayer.module.css';
 
 interface Props {
@@ -14,7 +14,39 @@ const STATUS_TEXT: Record<Token['status'], string> = {
   peeked: '◉ observado, sigue igual',
   collected: '✓ recogido',
   consumed: '✓ consumido',
+  accumulated: '⊕ acumulado',
 };
+
+/** Carril de `reduce`: muestra el acumulador y la última llamada al BinaryOperator. */
+function ReduceLane({ snapshot }: { snapshot: Snapshot }) {
+  const { current, accumulator, step } = snapshot;
+  const reduction = current?.type === 'end' ? current.reduction : null;
+  return (
+    <>
+      <p className={styles.accumulator}>
+        <span className={styles.laneNote}>Acumulador</span>
+        <span className={styles.accumulatorValue} key={`acc-${step}`}>
+          {accumulator === null ? '—' : formatValue(accumulator)}
+        </span>
+      </p>
+      {current?.type === 'accumulate' ? (
+        <p className={styles.formula} key={`f-${step}`}>
+          op({formatValue(current.before)}, {formatValue(current.item.value)}) = {formatValue(current.after)}
+        </p>
+      ) : null}
+      {current?.type === 'reduce-first' ? (
+        <p className={styles.formula} key={`f-${step}`}>
+          primer elemento → acumulador (sin llamar a op)
+        </p>
+      ) : null}
+      {reduction ? (
+        <p className={styles.laneNote}>
+          Devuelve <strong>{formatReduction(reduction)}</strong>
+        </p>
+      ) : null}
+    </>
+  );
+}
 
 function TokenChip({ token, step }: { token: Token; step: number }) {
   return (
@@ -57,7 +89,9 @@ export function StageLanes({ definition, snapshot }: Props) {
         {snapshot.cancelled && snapshot.pending.length > 0 ? (
           <p className={styles.laneNote}>Nunca se leerán (cortocircuito)</p>
         ) : null}
-        {snapshot.pending.length === 0 ? <p className={styles.laneNote}>Fuente agotada</p> : null}
+        {snapshot.pending.length === 0 ? (
+          <p className={styles.laneNote}>{definition.source.length === 0 ? 'Stream vacío' : 'Fuente agotada'}</p>
+        ) : null}
         {token?.stage === -1 ? (
           <div className={styles.slot} key={step}>
             <TokenChip token={token} step={step} />
@@ -103,7 +137,7 @@ export function StageLanes({ definition, snapshot }: Props) {
             </ul>
             {snapshot.collected.length === 0 ? <p className={styles.laneNote}>Lista vacía</p> : null}
           </>
-        ) : (
+        ) : definition.terminal.kind === 'forEach' ? (
           <>
             {token?.stage === terminalStage ? (
               <div className={styles.slot} key={step}>
@@ -112,6 +146,8 @@ export function StageLanes({ definition, snapshot }: Props) {
             ) : null}
             <p className={styles.laneNote}>Devuelve void: no hay resultado</p>
           </>
+        ) : (
+          <ReduceLane snapshot={snapshot} />
         )}
       </li>
     </ol>

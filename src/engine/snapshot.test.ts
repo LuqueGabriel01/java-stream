@@ -58,6 +58,23 @@ describe('snapshotAt', () => {
     expect(snapshotAt(t, t.events.length).printed).toEqual(['peek a', 'a', 'peek b', 'b']);
   });
 
+  it('sigue el valor del acumulador de reduce paso a paso', () => {
+    const sum = (a: Value, b: Value) => (a as number) + (b as number);
+    const t = SimStream.of(1, 2, 3).reduce(10, 'Integer::sum', sum);
+    expect(snapshotAt(t, 1).accumulator).toBeNull(); // solo begin
+    expect(snapshotAt(t, 2).accumulator).toBe(10); // reduce-init
+    expect(snapshotAt(t, 4).accumulator).toBe(11); // op(10, 1)
+    expect(snapshotAt(t, 4).token).toMatchObject({ status: 'accumulated', item: { value: 1 } });
+    expect(snapshotAt(t, t.events.length).accumulator).toBe(16);
+  });
+
+  it('sin identidad el acumulador está vacío hasta el primer elemento', () => {
+    const sum = (a: Value, b: Value) => (a as number) + (b as number);
+    const t = SimStream.of(5, 6).reduceOptional('Integer::sum', sum);
+    expect(snapshotAt(t, 2).accumulator).toBeNull(); // begin, pull 5
+    expect(snapshotAt(t, 3).accumulator).toBe(5); // reduce-first
+  });
+
   it('el buffer de sorted se llena y se vacía al emitir', () => {
     const t = SimStream.of(3, 1, 2).sorted().toList();
     const sortStep = t.events.findIndex((e) => e.type === 'sort') + 1;
@@ -86,6 +103,17 @@ describe('código Java', () => {
     ]);
   });
 
+  it('reduce declara el tipo del elemento u Optional según la variante', () => {
+    const sum = (a: Value, b: Value) => (a as number) + (b as number);
+    expect(toJavaLines(SimStream.of(1, 2).reduce(0, 'Integer::sum', sum))[0]!.text).toBe(
+      'Integer result = Stream.of(1, 2)',
+    );
+    expect(toJavaLines(SimStream.empty().reduceOptional('Integer::sum', sum))).toEqual([
+      { stage: -1, text: 'Optional<Integer> result = Stream.<Integer>empty()' },
+      { stage: 0, text: '        .reduce(Integer::sum);' },
+    ]);
+  });
+
   it('begin y end resaltan la operación terminal', () => {
     expect(stageOfEvent({ type: 'begin' }, 2)).toBe(2);
     expect(stageOfEvent(trace.events[1]!, 2)).toBe(-1);
@@ -98,5 +126,21 @@ describe('describeEvent', () => {
     expect(texts[0]).toMatch(/perezoso/);
     expect(texts[2]).toBe('1 no cumple el predicado de filter(n -> n % 2 == 0): se descarta.');
     expect(texts.at(-1)).toBe('Fin. Resultado: [20, 40].');
+  });
+});
+
+describe('describeEvent con reduce', () => {
+  const sum = (a: Value, b: Value) => (a as number) + (b as number);
+
+  it('narra la llamada al BinaryOperator y el resultado Optional', () => {
+    const t = SimStream.of(1, 2).reduceOptional('Integer::sum', sum);
+    const texts = t.events.map((e) => describeEvent(e, t.definition));
+    expect(texts).toContain('Se llama al BinaryOperator con (1, 2) y devuelve 3: es el nuevo acumulador.');
+    expect(texts.at(-1)).toBe('Fin. reduce(Integer::sum) devuelve Optional[3].');
+  });
+
+  it('stream vacío sin identidad termina en Optional.empty', () => {
+    const t = SimStream.empty().reduceOptional('Integer::sum', sum);
+    expect(describeEvent(t.events.at(-1)!, t.definition)).toBe('Fin. reduce(Integer::sum) devuelve Optional.empty.');
   });
 });

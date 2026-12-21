@@ -52,20 +52,22 @@ src/
       predicate.ts         Predicate componible (leaf/and/or/negate) con registro de cortocircuito
       function.ts          Function con tipos (String/Integer/Boolean): andThen, compose, identity;
                            rechaza composiciones con tipos incompatibles
+      binaryOperator.ts    BinaryOperator: apply, comprobación de asociatividad y conmutatividad
     *.test.ts      Tests
-  examples/      Pipelines predefinidos para PipelinePlayer (contienen lambdas): filter-map-toList, two-filters, two-maps
+  examples/      Pipelines predefinidos para PipelinePlayer (contienen lambdas): filter-map-toList, two-filters,
+                 two-maps, reduce-identity, reduce-optional, reduce-empty. Cada uno define `run()` con su terminal
   data/          Datos estáticos (catálogo de lecciones de interfaces funcionales)
   components/    Componentes React (solo presentación)
     pipeline/      Visor paso a paso (PipelinePlayer + usePlayer)
     functional/    FunctionalMachine (entra → caja → sale, REUTILIZABLE para todas las interfaces)
                    + islas por lección (SupplierPlayground, OptionalFallbackDemo,
                      ConsumerPlayground, ConsumerStreamDemo, PredicatePlayground,
-                     FunctionPlayground)
+                     FunctionPlayground, BinaryOperatorPlayground, ReduceStreamDemo)
                    Las lecciones pueden reutilizar PipelinePlayer con un exampleId propio.
     LessonPager.astro  Anterior / siguiente lección (lee data/functionalInterfaces.ts)
   layouts/       BaseLayout.astro (cabecera, nav, skip link, pie)
   pages/         Rutas Astro
-    interfaces-funcionales/  index + una página por interfaz (supplier, consumer, predicate, function)
+    interfaces-funcionales/  index + una página por interfaz (supplier, consumer, predicate, function, binary-operator)
   styles/
     global.css     Tokens de diseño y estilos base
     lesson.css     Estilos comunes de páginas de lección, todo bajo `.lesson` con selectores `>`
@@ -92,7 +94,7 @@ y pinta `snapshotAt(trace, step)`. Reproducir, pausar y retroceder no recalculan
 
 ### Lecciones de interfaces funcionales
 
-Patrón a seguir para BinaryOperator (ver Supplier, Consumer, Predicate y Function como referencia):
+Patrón seguido por las cinco lecciones (úsalo si se añaden más interfaces, p. ej. BiFunction o UnaryOperator):
 
 1. Motor en `src/engine/functional/<interfaz>.ts`: ejemplos deterministas con lambda en texto Java + función
    pura que simula el comportamiento. Tests en `*.test.ts`.
@@ -119,6 +121,14 @@ El motor replica el modelo de `java.util.stream` (AbstractPipeline / Sink):
    terminal no se ejecuta, y con `limit` solo ve los elementos que llegan a leerse.
 7. **`forEach`** (ForEachOps): terminal `void`; la traza termina con `result = []`.
    Los Consumers simulados devuelven el texto que imprimiría `println` (eventos `peek`/`consume`, ver `printedLines`).
+8. **`reduce(identidad, op)`** (ReduceOps.makeRef con seed): `begin()` pone el acumulador a la identidad
+   (evento `reduce-init`) y cada elemento llama a `op` → **n** llamadas. Stream vacío → la identidad.
+9. **`reduce(op)`** sin identidad (ReduceOps.makeRef(operator)): el **primer** elemento pasa a ser el acumulador
+   **sin llamar a op** (`reduce-first`) → **n − 1** llamadas. Devuelve `Optional`; vacío → `Optional.empty`.
+   En el simulador se llama `reduceOptional` porque TS no distingue bien las sobrecargas.
+   Resultado en `trace.reduction` (y en el evento `end`); `formatReduction` lo muestra como Java (`Optional[10]`).
+10. Streams vacíos tipados: `SimStream.empty()` → `Stream.<Integer>empty()`. `Stream.of()` sin argumentos
+    infiere `Object` en Java y `reduce(Integer::sum)` no compilaría.
 
 Si se añade una operación, documentar aquí su equivalente en el JDK y testear el orden exacto de eventos.
 
@@ -138,14 +148,14 @@ Si se añade una operación, documentar aquí su equivalente en el JDK y testear
 
 ## Hoja de ruta
 
-- [x] **Fase 1:** proyecto base, motor (filter/map/peek/sorted/limit/toList/forEach) con tests, visor de `filter → map → toList`, despliegue.
+- [x] **Fase 1:** proyecto base, motor (filter/map/peek/sorted/limit/toList/forEach/reduce) con tests, visor de `filter → map → toList`, despliegue.
 - [ ] **Fase 2:** Inicio completo: qué es un stream.
-- [ ] **Fase 3:** Interfaces funcionales con animación entrada → salida.
+- [x] **Fase 3:** Interfaces funcionales con animación entrada → salida.
   - [x] Supplier (+ orElse vs orElseGet)
   - [x] Consumer (+ peek/forEach en el motor, mala práctica forEach → lista)
   - [x] Predicate (+ and/or con cortocircuito, filter en PipelinePlayer, Predicate.not)
   - [x] Function (+ andThen vs compose, map en PipelinePlayer, UnaryOperator/BiFunction/ToIntFunction)
-  - [ ] BinaryOperator (requiere añadir `reduce` al motor de streams)
+  - [x] BinaryOperator (+ reduce con/sin identidad en el motor, asociatividad, identidad neutra)
 - [ ] **Fase 4:** Visor de pipeline con más ejemplos (sorted, limit, cortocircuito).
 - [ ] **Fase 5:** Playground para encadenar operaciones predefinidas.
 - [ ] Ajustar estilo a las imágenes de `referencias/` (aún no aportadas). Inspiración: protocol-explorer-alpha.vercel.app (no copiar).

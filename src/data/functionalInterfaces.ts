@@ -19,6 +19,6 @@ export const functionalInterfaces: readonly FunctionalInterfaceLesson[] = [
     method: 'T apply(T t1, T t2)',
     takes: 'Dos T',
     returns: 'Un T',
-    available: false,
+    available: true,
   },
 ];

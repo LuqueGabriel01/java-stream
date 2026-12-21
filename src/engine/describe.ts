@@ -1,4 +1,4 @@
-import type { PipelineDefinition, TraceEvent, Value } from './types';
+import type { PipelineDefinition, Reduction, TraceEvent, Value } from './types';
 
 export function formatValue(v: Value): string {
   return typeof v === 'string' ? `"${v}"` : String(v);
@@ -40,9 +40,22 @@ export function describeEvent(event: TraceEvent, def: PipelineDefinition): strin
         : 'Cortocircuito: sorted() deja de emitir porque ya no se necesitan más elementos.';
     case 'collect':
       return `${def.terminal.code} añade ${formatValue(event.item.value)} al resultado.`;
+    case 'reduce-init':
+      return `${def.terminal.code} prepara el acumulador con el valor identidad ${formatValue(event.value)}, antes de leer ningún elemento.`;
+    case 'reduce-first':
+      return `Sin valor identidad, el primer elemento (${formatValue(event.item.value)}) pasa a ser el acumulador. Todavía no se llama al BinaryOperator.`;
+    case 'accumulate':
+      return `Se llama al BinaryOperator con (${formatValue(event.before)}, ${formatValue(event.item.value)}) y devuelve ${formatValue(event.after)}: es el nuevo acumulador.`;
     case 'end':
-      return def.terminal.kind === 'forEach'
-        ? 'Fin. forEach devuelve void: el único efecto es lo que hizo el Consumer.'
-        : `Fin. Resultado: ${formatList(event.result)}.`;
+      if (def.terminal.kind === 'forEach') return 'Fin. forEach devuelve void: el único efecto es lo que hizo el Consumer.';
+      if (event.reduction) return `Fin. ${def.terminal.code} devuelve ${formatReduction(event.reduction)}.`;
+      return `Fin. Resultado: ${formatList(event.result)}.`;
   }
+}
+
+/** Como lo imprimiría Java: `10`, `Optional[10]` u `Optional.empty`. */
+export function formatReduction(r: Reduction): string {
+  if (r.kind === 'value') return formatValue(r.value);
+  // Optional.toString() no pone comillas a los String: Optional[Ana]
+  return r.value === null ? 'Optional.empty' : `Optional[${r.value}]`;
 }
