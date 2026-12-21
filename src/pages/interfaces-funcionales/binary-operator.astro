@@ -1,129 +1,117 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import LessonLayout from '@/layouts/LessonLayout.astro';
 import BinaryOperatorPlayground from '@/components/functional/BinaryOperatorPlayground';
 import PipelineExamples from '@/components/stream/PipelineExamples';
 import { reduceVariants } from '@/data/operations';
-import LessonPager from '@/components/common/LessonPager.astro';
-import '@/styles/lesson.css';
-
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
-<BaseLayout
+<LessonLayout
   title="BinaryOperator<T> · Interfaces funcionales · Java Stream Explorer"
   description="Qué es BinaryOperator en Java: combina dos valores del mismo tipo en uno. Cómo funciona reduce."
+  section="interfaces-funcionales"
+  slug="binary-operator"
+  crumb="BinaryOperator<T>"
 >
-  <nav aria-label="Ruta de navegación" class="breadcrumb">
-    <ol>
-      <li><a href={`${base}interfaces-funcionales/`}>Interfaces funcionales</a></li>
-      <li aria-current="page"><code>BinaryOperator&lt;T&gt;</code></li>
-    </ol>
-  </nav>
+  <header class="intro">
+    <h1><code>BinaryOperator&lt;T&gt;</code>: combina dos valores en uno</h1>
+    <p class="lead">
+      Un <code>BinaryOperator</code> recibe <strong>dos valores del mismo tipo</strong> y devuelve{' '}
+      <strong>otro de ese mismo tipo</strong>. Es una <code>BiFunction&lt;T, T, T&gt;</code> con nombre propio, y es lo
+      que recibe <code>reduce</code> para resumir un stream entero en un solo valor.
+    </p>
 
-  <article class="lesson">
-    <header class="intro">
-      <h1><code>BinaryOperator&lt;T&gt;</code>: combina dos valores en uno</h1>
-      <p class="lead">
-        Un <code>BinaryOperator</code> recibe <strong>dos valores del mismo tipo</strong> y devuelve{' '}
-        <strong>otro de ese mismo tipo</strong>. Es una <code>BiFunction&lt;T, T, T&gt;</code> con nombre propio, y es lo
-        que recibe <code>reduce</code> para resumir un stream entero en un solo valor.
-      </p>
-
-      <div class="summary">
-        <pre><code>@FunctionalInterface
+    <div class="summary">
+      <pre><code>@FunctionalInterface
 public interface BinaryOperator&lt;T&gt; extends BiFunction&lt;T, T, T&gt; &#123;
     // heredado: T apply(T t1, T t2);
 
     static &lt;T&gt; BinaryOperator&lt;T&gt; minBy(Comparator&lt;? super T&gt; comparator) &#123; … &#125;
     static &lt;T&gt; BinaryOperator&lt;T&gt; maxBy(Comparator&lt;? super T&gt; comparator) &#123; … &#125;
 &#125;</code></pre>
-        <dl>
-          <div><dt>Entra</dt><dd>Dos <code>T</code></dd></div>
-          <div><dt>Sale</dt><dd>Un <code>T</code></dd></div>
-          <div><dt>Método</dt><dd><code>apply(t1, t2)</code></dd></div>
-        </dl>
-      </div>
-    </header>
+      <dl>
+        <div><dt>Entra</dt><dd>Dos <code>T</code></dd></div>
+        <div><dt>Sale</dt><dd>Un <code>T</code></dd></div>
+        <div><dt>Método</dt><dd><code>apply(t1, t2)</code></dd></div>
+      </dl>
+    </div>
+  </header>
 
-    <section aria-labelledby="animacion">
-      <h2 id="animacion">Qué entra y qué sale</h2>
-      <p>
-        Prueba cada operador con dos valores. A la derecha verás si cumple las propiedades que necesita{' '}
-        <code>reduce</code>: fíjate en la diferencia entre concatenar y restar.
-      </p>
-      <BinaryOperatorPlayground client:visible />
-    </section>
+  <section aria-labelledby="animacion">
+    <h2 id="animacion">Qué entra y qué sale</h2>
+    <p>
+      Prueba cada operador con dos valores. A la derecha verás si cumple las propiedades que necesita{' '}
+      <code>reduce</code>: fíjate en la diferencia entre concatenar y restar.
+    </p>
+    <BinaryOperatorPlayground client:visible />
+  </section>
 
-    <section aria-labelledby="streams">
-      <h2 id="streams">BinaryOperator dentro de un stream: <code>reduce</code></h2>
-      <p>
-        <code>reduce</code> va acumulando: combina el resultado parcial con el siguiente elemento, uno a uno. Compara las
-        tres variantes paso a paso. Sin identidad, el primer elemento se convierte en el acumulador sin llamar al
-        operador, y el resultado es un <code>Optional</code> porque el stream podría estar vacío.
-      </p>
-      <PipelineExamples client:visible variants={reduceVariants} legend="Elige la variante de reduce" />
-      <p class="tip">
-        <strong>¿Con o sin identidad?</strong> Con identidad (<code>reduce(0, Integer::sum)</code>) siempre hay
-        resultado: si el stream está vacío, devuelve la identidad. Sin identidad (<code>reduce(Integer::sum)</code>)
-        devuelve <code>Optional</code>, y te obliga a decidir qué hacer si no había elementos.
-      </p>
-    </section>
+  <section aria-labelledby="streams">
+    <h2 id="streams">BinaryOperator dentro de un stream: <code>reduce</code></h2>
+    <p>
+      <code>reduce</code> va acumulando: combina el resultado parcial con el siguiente elemento, uno a uno. Compara las
+      tres variantes paso a paso. Sin identidad, el primer elemento se convierte en el acumulador sin llamar al
+      operador, y el resultado es un <code>Optional</code> porque el stream podría estar vacío.
+    </p>
+    <PipelineExamples client:visible variants={reduceVariants} legend="Elige la variante de reduce" />
+    <p class="tip">
+      <strong>¿Con o sin identidad?</strong> Con identidad (<code>reduce(0, Integer::sum)</code>) siempre hay
+      resultado: si el stream está vacío, devuelve la identidad. Sin identidad (<code>reduce(Integer::sum)</code>)
+      devuelve <code>Optional</code>, y te obliga a decidir qué hacer si no había elementos.
+    </p>
+  </section>
 
-    <section aria-labelledby="cuidado">
-      <h2 id="cuidado">Cuidado: la identidad debe ser neutra</h2>
-      <p>
-        La identidad no es un valor inicial cualquiera: debe cumplir que <code>op(identidad, x) == x</code>. Es{' '}
-        <code>0</code> para la suma, <code>1</code> para la multiplicación y <code>""</code> para concatenar. En paralelo,
-        Java puede usar la identidad una vez por cada trozo del stream.
-      </p>
-      <ul class="compare">
-        <li class="bad">
-          <h3>✗ Evitar</h3>
-          <pre><code>int total = numeros.parallelStream()
+  <section aria-labelledby="cuidado">
+    <h2 id="cuidado">Cuidado: la identidad debe ser neutra</h2>
+    <p>
+      La identidad no es un valor inicial cualquiera: debe cumplir que <code>op(identidad, x) == x</code>. Es{' '}
+      <code>0</code> para la suma, <code>1</code> para la multiplicación y <code>""</code> para concatenar. En paralelo,
+      Java puede usar la identidad una vez por cada trozo del stream.
+    </p>
+    <ul class="compare">
+      <li class="bad">
+        <h3>✗ Evitar</h3>
+        <pre><code>int total = numeros.parallelStream()
         .reduce(10, Integer::sum);
 // en paralelo, el 10 se puede sumar varias veces</code></pre>
-          <p>10 no es neutro para la suma: el resultado depende de cuántos trozos haga Java.</p>
-        </li>
-        <li class="good">
-          <h3>✓ Mejor</h3>
-          <pre><code>int total = 10 + numeros.parallelStream()
+        <p>10 no es neutro para la suma: el resultado depende de cuántos trozos haga Java.</p>
+      </li>
+      <li class="good">
+        <h3>✓ Mejor</h3>
+        <pre><code>int total = 10 + numeros.parallelStream()
         .reduce(0, Integer::sum);</code></pre>
-          <p>Reduce con la identidad correcta y suma el valor inicial fuera.</p>
-        </li>
-      </ul>
-    </section>
+        <p>Reduce con la identidad correcta y suma el valor inicial fuera.</p>
+      </li>
+    </ul>
+  </section>
 
-    <section aria-labelledby="donde">
-      <h2 id="donde">Dónde lo verás</h2>
-      <ul class="uses">
-        <li>
-          <pre><code>Optional&lt;String&gt; masLarga = nombres.stream()
+  <section aria-labelledby="donde">
+    <h2 id="donde">Dónde lo verás</h2>
+    <ul class="uses">
+      <li>
+        <pre><code>Optional&lt;String&gt; masLarga = nombres.stream()
         .reduce(BinaryOperator.maxBy(Comparator.comparing(String::length)));</code></pre>
-          <p>
-            <code>maxBy</code> y <code>minBy</code> construyen un <code>BinaryOperator</code> a partir de un{' '}
-            <code>Comparator</code>.
-          </p>
-        </li>
-        <li>
-          <pre><code>Map&lt;String, Integer&gt; stock = productos.stream()
+        <p>
+          <code>maxBy</code> y <code>minBy</code> construyen un <code>BinaryOperator</code> a partir de un{' '}
+          <code>Comparator</code>.
+        </p>
+      </li>
+      <li>
+        <pre><code>Map&lt;String, Integer&gt; stock = productos.stream()
         .collect(Collectors.toMap(Producto::nombre, Producto::unidades, Integer::sum));</code></pre>
-          <p>
-            El tercer argumento de <code>toMap</code> es un <code>BinaryOperator</code> que decide qué hacer si dos
-            elementos tienen la misma clave.
-          </p>
-        </li>
-        <li>
-          <pre><code>int total = pedidos.stream()
+        <p>
+          El tercer argumento de <code>toMap</code> es un <code>BinaryOperator</code> que decide qué hacer si dos
+          elementos tienen la misma clave.
+        </p>
+      </li>
+      <li>
+        <pre><code>int total = pedidos.stream()
         .mapToInt(Pedido::importe)
         .sum();</code></pre>
-          <p>
-            Para sumar, contar o buscar máximos existen atajos (<code>sum</code>, <code>count</code>,{' '}
-            <code>max</code>) más legibles que <code>reduce</code>, y que por dentro son reducciones.
-          </p>
-        </li>
-      </ul>
-    </section>
-  </article>
-
-  <LessonPager slug="binary-operator" />
-</BaseLayout>
+        <p>
+          Para sumar, contar o buscar máximos existen atajos (<code>sum</code>, <code>count</code>,{' '}
+          <code>max</code>) más legibles que <code>reduce</code>, y que por dentro son reducciones.
+        </p>
+      </li>
+    </ul>
+  </section>
+</LessonLayout>

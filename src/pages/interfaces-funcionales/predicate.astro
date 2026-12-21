@@ -1,34 +1,25 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import LessonLayout from '@/layouts/LessonLayout.astro';
 import PredicatePlayground from '@/components/functional/PredicatePlayground';
 import PipelinePlayer from '@/components/stream/PipelinePlayer';
-import LessonPager from '@/components/common/LessonPager.astro';
-import '@/styles/lesson.css';
-
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
-<BaseLayout
+<LessonLayout
   title="Predicate<T> · Interfaces funcionales · Java Stream Explorer"
   description="Qué es Predicate en Java: recibe un valor y responde true o false. Combinación con and, or y negate."
+  section="interfaces-funcionales"
+  slug="predicate"
+  crumb="Predicate<T>"
 >
-  <nav aria-label="Ruta de navegación" class="breadcrumb">
-    <ol>
-      <li><a href={`${base}interfaces-funcionales/`}>Interfaces funcionales</a></li>
-      <li aria-current="page"><code>Predicate&lt;T&gt;</code></li>
-    </ol>
-  </nav>
+  <header class="intro">
+    <h1><code>Predicate&lt;T&gt;</code>: recibe un valor, responde sí o no</h1>
+    <p class="lead">
+      Un <code>Predicate</code> es una <strong>condición</strong>: recibe un valor y devuelve <code>true</code> o{' '}
+      <code>false</code>. Es lo que recibe <code>filter</code> para decidir qué elementos siguen adelante.
+    </p>
 
-  <article class="lesson">
-    <header class="intro">
-      <h1><code>Predicate&lt;T&gt;</code>: recibe un valor, responde sí o no</h1>
-      <p class="lead">
-        Un <code>Predicate</code> es una <strong>condición</strong>: recibe un valor y devuelve <code>true</code> o{' '}
-        <code>false</code>. Es lo que recibe <code>filter</code> para decidir qué elementos siguen adelante.
-      </p>
-
-      <div class="summary">
-        <pre><code>@FunctionalInterface
+    <div class="summary">
+      <pre><code>@FunctionalInterface
 public interface Predicate&lt;T&gt; &#123;
     boolean test(T t);
 
@@ -37,95 +28,92 @@ public interface Predicate&lt;T&gt; &#123;
     default Predicate&lt;T&gt; negate()                        &#123; … &#125;
     static  &lt;T&gt; Predicate&lt;T&gt; not(Predicate&lt;? super T&gt; target) &#123; … &#125;
 &#125;</code></pre>
-        <dl>
-          <div><dt>Entra</dt><dd>Un <code>T</code></dd></div>
-          <div><dt>Sale</dt><dd><code>boolean</code></dd></div>
-          <div><dt>Método</dt><dd><code>test(t)</code></dd></div>
-        </dl>
-      </div>
-    </header>
+      <dl>
+        <div><dt>Entra</dt><dd>Un <code>T</code></dd></div>
+        <div><dt>Sale</dt><dd><code>boolean</code></dd></div>
+        <div><dt>Método</dt><dd><code>test(t)</code></dd></div>
+      </dl>
+    </div>
+  </header>
 
-    <section aria-labelledby="animacion">
-      <h2 id="animacion">Qué entra y qué sale</h2>
-      <p>
-        Prueba el mismo valor con cada ejemplo. En <code>and</code> y <code>or</code> fíjate en la lista de
-        evaluaciones: igual que <code>&amp;&amp;</code> y <code>||</code>, dejan de evaluar en cuanto el resultado está
-        decidido.
-      </p>
-      <PredicatePlayground client:visible />
-      <p class="tip">
-        <strong>¿Por qué no usar <code>Function&lt;T, Boolean&gt;</code>?</strong> Funcionaría, pero devolvería un{' '}
-        <code>Boolean</code> (objeto) en lugar de un <code>boolean</code> primitivo, y perderías <code>and</code>,{' '}
-        <code>or</code> y <code>negate</code>. <code>Predicate</code> expresa mejor la intención: «esto es una condición».
-      </p>
-    </section>
+  <section aria-labelledby="animacion">
+    <h2 id="animacion">Qué entra y qué sale</h2>
+    <p>
+      Prueba el mismo valor con cada ejemplo. En <code>and</code> y <code>or</code> fíjate en la lista de
+      evaluaciones: igual que <code>&amp;&amp;</code> y <code>||</code>, dejan de evaluar en cuanto el resultado está
+      decidido.
+    </p>
+    <PredicatePlayground client:visible />
+    <p class="tip">
+      <strong>¿Por qué no usar <code>Function&lt;T, Boolean&gt;</code>?</strong> Funcionaría, pero devolvería un{' '}
+      <code>Boolean</code> (objeto) en lugar de un <code>boolean</code> primitivo, y perderías <code>and</code>,{' '}
+      <code>or</code> y <code>negate</code>. <code>Predicate</code> expresa mejor la intención: «esto es una condición».
+    </p>
+  </section>
 
-    <section aria-labelledby="streams">
-      <h2 id="streams">Predicate dentro de un stream: <code>filter</code></h2>
-      <p>
-        Encadenar dos <code>filter</code> equivale a <code>filter(largo.and(empiezaPorM))</code>: el segundo filtro solo
-        recibe los elementos que dejó pasar el primero. Avanza paso a paso y observa que <code>"Ana"</code> y{' '}
-        <code>"Mo"</code> nunca llegan al segundo filtro.
-      </p>
-      <PipelinePlayer client:visible exampleId="two-filters" />
-    </section>
+  <section aria-labelledby="streams">
+    <h2 id="streams">Predicate dentro de un stream: <code>filter</code></h2>
+    <p>
+      Encadenar dos <code>filter</code> equivale a <code>filter(largo.and(empiezaPorM))</code>: el segundo filtro solo
+      recibe los elementos que dejó pasar el primero. Avanza paso a paso y observa que <code>"Ana"</code> y{' '}
+      <code>"Mo"</code> nunca llegan al segundo filtro.
+    </p>
+    <PipelinePlayer client:visible exampleId="two-filters" />
+  </section>
 
-    <section aria-labelledby="not">
-      <h2 id="not">Truco: <code>Predicate.not</code> con referencias a método</h2>
-      <p>
-        Una referencia a método no tiene tipo hasta que Java sabe qué interfaz debe implementar, así que no puedes
-        llamar a <code>.negate()</code> sobre ella directamente. Desde Java 11 existe <code>Predicate.not</code>:
-      </p>
-      <ul class="compare">
-        <li class="bad">
-          <h3>✗ No compila</h3>
-          <pre><code>lineas.stream()
+  <section aria-labelledby="not">
+    <h2 id="not">Truco: <code>Predicate.not</code> con referencias a método</h2>
+    <p>
+      Una referencia a método no tiene tipo hasta que Java sabe qué interfaz debe implementar, así que no puedes
+      llamar a <code>.negate()</code> sobre ella directamente. Desde Java 11 existe <code>Predicate.not</code>:
+    </p>
+    <ul class="compare">
+      <li class="bad">
+        <h3>✗ No compila</h3>
+        <pre><code>lineas.stream()
       .filter((String::isBlank).negate())
       .toList();</code></pre>
-          <p>Error: la referencia a método no tiene un tipo destino.</p>
-        </li>
-        <li class="good">
-          <h3>✓ Java 11+</h3>
-          <pre><code>lineas.stream()
+        <p>Error: la referencia a método no tiene un tipo destino.</p>
+      </li>
+      <li class="good">
+        <h3>✓ Java 11+</h3>
+        <pre><code>lineas.stream()
       .filter(Predicate.not(String::isBlank))
       .toList();</code></pre>
-          <p>Se lee casi como una frase: «filtra las que no están en blanco».</p>
-        </li>
-      </ul>
-    </section>
+        <p>Se lee casi como una frase: «filtra las que no están en blanco».</p>
+      </li>
+    </ul>
+  </section>
 
-    <section aria-labelledby="donde">
-      <h2 id="donde">Dónde lo verás</h2>
-      <ul class="uses">
-        <li>
-          <pre><code>boolean hayAdmins = usuarios.stream()
+  <section aria-labelledby="donde">
+    <h2 id="donde">Dónde lo verás</h2>
+    <ul class="uses">
+      <li>
+        <pre><code>boolean hayAdmins = usuarios.stream()
         .anyMatch(Usuario::esAdmin);</code></pre>
-          <p>
-            <code>anyMatch</code>, <code>allMatch</code> y <code>noneMatch</code> son operaciones terminales con
-            cortocircuito: paran en cuanto conocen la respuesta.
-          </p>
-        </li>
-        <li>
-          <pre><code>pedidos.removeIf(Pedido::estaCancelado);</code></pre>
-          <p><code>Collection.removeIf</code> borra de la colección los elementos que cumplen la condición.</p>
-        </li>
-        <li>
-          <pre><code>Map&lt;Boolean, List&lt;Integer&gt;&gt; partes = numeros.stream()
+        <p>
+          <code>anyMatch</code>, <code>allMatch</code> y <code>noneMatch</code> son operaciones terminales con
+          cortocircuito: paran en cuanto conocen la respuesta.
+        </p>
+      </li>
+      <li>
+        <pre><code>pedidos.removeIf(Pedido::estaCancelado);</code></pre>
+        <p><code>Collection.removeIf</code> borra de la colección los elementos que cumplen la condición.</p>
+      </li>
+      <li>
+        <pre><code>Map&lt;Boolean, List&lt;Integer&gt;&gt; partes = numeros.stream()
         .collect(Collectors.partitioningBy(n -> n % 2 == 0));</code></pre>
-          <p><code>partitioningBy</code> separa en dos grupos: los que cumplen (<code>true</code>) y los que no.</p>
-        </li>
-        <li>
-          <pre><code>Stream.of(1, 2, 3, 10, 4)
+        <p><code>partitioningBy</code> separa en dos grupos: los que cumplen (<code>true</code>) y los que no.</p>
+      </li>
+      <li>
+        <pre><code>Stream.of(1, 2, 3, 10, 4)
       .takeWhile(n -> n &lt; 5)
       .toList();   // [1, 2, 3]</code></pre>
-          <p>
-            <code>takeWhile</code> (Java 9) deja pasar elementos mientras se cumpla la condición y corta en el primero que
-            no.
-          </p>
-        </li>
-      </ul>
-    </section>
-  </article>
-
-  <LessonPager slug="predicate" />
-</BaseLayout>
+        <p>
+          <code>takeWhile</code> (Java 9) deja pasar elementos mientras se cumpla la condición y corta en el primero que
+          no.
+        </p>
+      </li>
+    </ul>
+  </section>
+</LessonLayout>

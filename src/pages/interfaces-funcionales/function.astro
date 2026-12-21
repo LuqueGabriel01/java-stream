@@ -1,35 +1,26 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import LessonLayout from '@/layouts/LessonLayout.astro';
 import FunctionPlayground from '@/components/functional/FunctionPlayground';
 import PipelinePlayer from '@/components/stream/PipelinePlayer';
-import LessonPager from '@/components/common/LessonPager.astro';
-import '@/styles/lesson.css';
-
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
-<BaseLayout
+<LessonLayout
   title="Function<T, R> · Interfaces funcionales · Java Stream Explorer"
   description="Qué es Function en Java: transforma un T en un R. Diferencia entre andThen y compose."
+  section="interfaces-funcionales"
+  slug="function"
+  crumb="Function<T, R>"
 >
-  <nav aria-label="Ruta de navegación" class="breadcrumb">
-    <ol>
-      <li><a href={`${base}interfaces-funcionales/`}>Interfaces funcionales</a></li>
-      <li aria-current="page"><code>Function&lt;T, R&gt;</code></li>
-    </ol>
-  </nav>
+  <header class="intro">
+    <h1><code>Function&lt;T, R&gt;</code>: transforma un valor en otro</h1>
+    <p class="lead">
+      Una <code>Function</code> es una <strong>transformación</strong>: recibe un <code>T</code> y devuelve un{' '}
+      <code>R</code>, que puede ser de otro tipo. Es lo que recibe <code>map</code> para convertir cada elemento del
+      stream.
+    </p>
 
-  <article class="lesson">
-    <header class="intro">
-      <h1><code>Function&lt;T, R&gt;</code>: transforma un valor en otro</h1>
-      <p class="lead">
-        Una <code>Function</code> es una <strong>transformación</strong>: recibe un <code>T</code> y devuelve un{' '}
-        <code>R</code>, que puede ser de otro tipo. Es lo que recibe <code>map</code> para convertir cada elemento del
-        stream.
-      </p>
-
-      <div class="summary">
-        <pre><code>@FunctionalInterface
+    <div class="summary">
+      <pre><code>@FunctionalInterface
 public interface Function&lt;T, R&gt; &#123;
     R apply(T t);
 
@@ -37,100 +28,97 @@ public interface Function&lt;T, R&gt; &#123;
     default &lt;V&gt; Function&lt;V, R&gt; compose(Function&lt;? super V, ? extends T&gt; before) &#123; … &#125;
     static  &lt;T&gt; Function&lt;T, T&gt; identity() &#123; … &#125;
 &#125;</code></pre>
-        <dl>
-          <div><dt>Entra</dt><dd>Un <code>T</code></dd></div>
-          <div><dt>Sale</dt><dd>Un <code>R</code></dd></div>
-          <div><dt>Método</dt><dd><code>apply(t)</code></dd></div>
-        </dl>
-      </div>
-    </header>
+      <dl>
+        <div><dt>Entra</dt><dd>Un <code>T</code></dd></div>
+        <div><dt>Sale</dt><dd>Un <code>R</code></dd></div>
+        <div><dt>Método</dt><dd><code>apply(t)</code></dd></div>
+      </dl>
+    </div>
+  </header>
 
-    <section aria-labelledby="animacion">
-      <h2 id="animacion">Qué entra y qué sale</h2>
-      <p>
-        Fíjate en los tipos de la entrada y la salida. Después compara <code>andThen</code> y <code>compose</code> con el
-        mismo valor: usan las mismas dos funciones, pero en orden contrario.
-      </p>
-      <FunctionPlayground client:visible />
-      <p class="tip">
-        <strong>Truco para recordarlo:</strong> <code>f.andThen(g)</code> se lee «haz f <em>y luego</em> g».{' '}
-        <code>f.compose(g)</code> viene de las matemáticas, <code>f(g(x))</code>: primero se aplica la de dentro. En la
-        práctica, <code>andThen</code> se usa mucho más porque se lee en el orden en que ocurre.
-      </p>
-    </section>
+  <section aria-labelledby="animacion">
+    <h2 id="animacion">Qué entra y qué sale</h2>
+    <p>
+      Fíjate en los tipos de la entrada y la salida. Después compara <code>andThen</code> y <code>compose</code> con el
+      mismo valor: usan las mismas dos funciones, pero en orden contrario.
+    </p>
+    <FunctionPlayground client:visible />
+    <p class="tip">
+      <strong>Truco para recordarlo:</strong> <code>f.andThen(g)</code> se lee «haz f <em>y luego</em> g».{' '}
+      <code>f.compose(g)</code> viene de las matemáticas, <code>f(g(x))</code>: primero se aplica la de dentro. En la
+      práctica, <code>andThen</code> se usa mucho más porque se lee en el orden en que ocurre.
+    </p>
+  </section>
 
-    <section aria-labelledby="streams">
-      <h2 id="streams">Function dentro de un stream: <code>map</code></h2>
-      <p>
-        Dos <code>map</code> encadenados equivalen a <code>map(longitud.andThen(doble))</code>. Observa que el primero
-        cambia el tipo: entran <code>String</code> y el resultado final es una <code>List&lt;Integer&gt;</code>.
-      </p>
-      <PipelinePlayer client:visible exampleId="two-maps" />
-    </section>
+  <section aria-labelledby="streams">
+    <h2 id="streams">Function dentro de un stream: <code>map</code></h2>
+    <p>
+      Dos <code>map</code> encadenados equivalen a <code>map(longitud.andThen(doble))</code>. Observa que el primero
+      cambia el tipo: entran <code>String</code> y el resultado final es una <code>List&lt;Integer&gt;</code>.
+    </p>
+    <PipelinePlayer client:visible exampleId="two-maps" />
+  </section>
 
-    <section aria-labelledby="familia">
-      <h2 id="familia">La familia de <code>Function</code></h2>
-      <p>
-        Hay variantes para casos concretos. Conocerlas te ayuda a leer firmas del JDK como las de{' '}
-        <code>replaceAll</code> o <code>mapToInt</code>:
-      </p>
-      <ul class="uses">
-        <li>
-          <pre><code>UnaryOperator&lt;String&gt; mayus = String::toUpperCase;
+  <section aria-labelledby="familia">
+    <h2 id="familia">La familia de <code>Function</code></h2>
+    <p>
+      Hay variantes para casos concretos. Conocerlas te ayuda a leer firmas del JDK como las de{' '}
+      <code>replaceAll</code> o <code>mapToInt</code>:
+    </p>
+    <ul class="uses">
+      <li>
+        <pre><code>UnaryOperator&lt;String&gt; mayus = String::toUpperCase;
 nombres.replaceAll(mayus);</code></pre>
-          <p>
-            <code>UnaryOperator&lt;T&gt;</code> es una <code>Function&lt;T, T&gt;</code>: entra y sale el mismo tipo.
-          </p>
-        </li>
-        <li>
-          <pre><code>BiFunction&lt;String, Integer, String&gt; repetir = String::repeat;
+        <p>
+          <code>UnaryOperator&lt;T&gt;</code> es una <code>Function&lt;T, T&gt;</code>: entra y sale el mismo tipo.
+        </p>
+      </li>
+      <li>
+        <pre><code>BiFunction&lt;String, Integer, String&gt; repetir = String::repeat;
 repetir.apply("ja", 3);   // "jajaja"</code></pre>
-          <p>
-            <code>BiFunction&lt;T, U, R&gt;</code> recibe dos argumentos. Aquí <code>String::repeat</code> usa el
-            primero como objeto (<code>"ja"</code>) y el segundo como parámetro (<code>3</code>).
-          </p>
-        </li>
-        <li>
-          <pre><code>int total = nombres.stream()
+        <p>
+          <code>BiFunction&lt;T, U, R&gt;</code> recibe dos argumentos. Aquí <code>String::repeat</code> usa el
+          primero como objeto (<code>"ja"</code>) y el segundo como parámetro (<code>3</code>).
+        </p>
+      </li>
+      <li>
+        <pre><code>int total = nombres.stream()
         .mapToInt(String::length)
         .sum();</code></pre>
-          <p>
-            <code>mapToInt</code> recibe una <code>ToIntFunction&lt;T&gt;</code>: devuelve un <code>int</code> primitivo y
-            evita crear objetos <code>Integer</code>.
-          </p>
-        </li>
-      </ul>
-    </section>
+        <p>
+          <code>mapToInt</code> recibe una <code>ToIntFunction&lt;T&gt;</code>: devuelve un <code>int</code> primitivo y
+          evita crear objetos <code>Integer</code>.
+        </p>
+      </li>
+    </ul>
+  </section>
 
-    <section aria-labelledby="donde">
-      <h2 id="donde">Dónde lo verás</h2>
-      <ul class="uses">
-        <li>
-          <pre><code>personas.sort(Comparator.comparing(Persona::getEdad));</code></pre>
-          <p>
-            <code>Comparator.comparing</code> recibe una <code>Function</code> que extrae la clave por la que ordenar.
-          </p>
-        </li>
-        <li>
-          <pre><code>Map&lt;String, Integer&gt; longitudes = nombres.stream()
+  <section aria-labelledby="donde">
+    <h2 id="donde">Dónde lo verás</h2>
+    <ul class="uses">
+      <li>
+        <pre><code>personas.sort(Comparator.comparing(Persona::getEdad));</code></pre>
+        <p>
+          <code>Comparator.comparing</code> recibe una <code>Function</code> que extrae la clave por la que ordenar.
+        </p>
+      </li>
+      <li>
+        <pre><code>Map&lt;String, Integer&gt; longitudes = nombres.stream()
         .collect(Collectors.toMap(Function.identity(), String::length));</code></pre>
-          <p><code>Function.identity()</code> usa el propio elemento como clave.</p>
-        </li>
-        <li>
-          <pre><code>porCiudad.computeIfAbsent(ciudad, k -> new ArrayList&lt;&gt;())
+        <p><code>Function.identity()</code> usa el propio elemento como clave.</p>
+      </li>
+      <li>
+        <pre><code>porCiudad.computeIfAbsent(ciudad, k -> new ArrayList&lt;&gt;())
          .add(persona);</code></pre>
-          <p>
-            <code>computeIfAbsent</code> solo llama a la <code>Function</code> si la clave no existe.
-          </p>
-        </li>
-        <li>
-          <pre><code>Optional&lt;String&gt; email = usuarioRepository.findById(id)
+        <p>
+          <code>computeIfAbsent</code> solo llama a la <code>Function</code> si la clave no existe.
+        </p>
+      </li>
+      <li>
+        <pre><code>Optional&lt;String&gt; email = usuarioRepository.findById(id)
         .map(Usuario::getEmail);</code></pre>
-          <p><code>Optional.map</code> transforma el valor si existe; si está vacío, sigue vacío.</p>
-        </li>
-      </ul>
-    </section>
-  </article>
-
-  <LessonPager slug="function" />
-</BaseLayout>
+        <p><code>Optional.map</code> transforma el valor si existe; si está vacío, sigue vacío.</p>
+      </li>
+    </ul>
+  </section>
+</LessonLayout>

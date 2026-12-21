@@ -1,0 +1,46 @@
+---
+/**
+ * Esqueleto común de las páginas de lección: migas de pan, <article class="lesson">
+ * (estilos de styles/lesson.css) y paginador anterior/siguiente de su sección.
+ * El contenido de la lección va en el slot.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LessonPager from '@/components/common/LessonPager.astro';
+import { functionalInterfaces } from '@/data/functionalInterfaces';
+import { operations } from '@/data/operations';
+import '@/styles/lesson.css';
+
+const SECTIONS = {
+  'interfaces-funcionales': { label: 'Interfaces funcionales', items: functionalInterfaces },
+  operaciones: { label: 'Operaciones', items: operations },
+} as const;
+
+interface Props {
+  title: string;
+  description: string;
+  section: keyof typeof SECTIONS;
+  /** slug de esta lección dentro de su sección (para el paginador). */
+  slug: string;
+  /** Texto de la miga de pan actual (se muestra como código). */
+  crumb: string;
+}
+
+const { title, description, section, slug, crumb } = Astro.props;
+const { label, items } = SECTIONS[section];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<BaseLayout title={title} description={description}>
+  <nav aria-label="Ruta de navegación" class="breadcrumb">
+    <ol>
+      <li><a href={`${base}${section}/`}>{label}</a></li>
+      <li aria-current="page"><code>{crumb}</code></li>
+    </ol>
+  </nav>
+
+  <article class="lesson">
+    <slot />
+  </article>
+
+  <LessonPager slug={slug} items={items} section={section} />
+</BaseLayout>
