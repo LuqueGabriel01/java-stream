@@ -39,12 +39,19 @@ src/
     snapshot.ts    snapshotAt(trace, step): estado visual derivado de forma pura
     javaCode.ts    Código Java mostrado y qué línea resaltar
     describe.ts    Narración en español de cada evento
+    functional/    Simulación de interfaces funcionales (una por archivo)
+      supplier.ts          Ejemplos de Supplier como funciones de paso puras: calls(n) → salidas
+      optionalFallback.ts  orElse vs orElseGet (evaluación de argumentos en Java)
     *.test.ts      Tests
   examples/      Pipelines predefinidos (contienen lambdas)
+  data/          Datos estáticos (catálogo de lecciones de interfaces funcionales)
   components/    Componentes React (solo presentación)
     pipeline/      Visor paso a paso (PipelinePlayer + usePlayer)
-  layouts/       BaseLayout.astro (cabecera, skip link, pie)
+    functional/    FunctionalMachine (entra → caja → sale, REUTILIZABLE para todas las interfaces)
+                   + una isla por lección (SupplierPlayground, OptionalFallbackDemo)
+  layouts/       BaseLayout.astro (cabecera, nav, skip link, pie)
   pages/         Rutas Astro
+    interfaces-funcionales/  index + una página por interfaz (supplier.astro)
   styles/        Tokens de diseño globales
 ```
 
@@ -58,7 +65,19 @@ y pinta `snapshotAt(trace, step)`. Reproducir, pausar y retroceder no recalculan
   con lambdas se definen en `src/examples/` y la página pasa solo un `exampleId`.
 - **Rutas con `base`.** El sitio vive en `/java-stream-explorer/`. Usa `import.meta.env.BASE_URL` para
   enlaces y recursos; nunca rutas absolutas tipo `/favicon.svg`.
-- En `.astro`, el texto que se parte en varias líneas junto a una etiqueta inline pierde el espacio: usa `{' '}`.
+- En `.astro`, si una línea de texto termina en palabra y la siguiente empieza por una etiqueta inline
+  (`<code>`, `<strong>`, `<em>`, `<a>`), Astro se come el espacio: termina la línea con `{' '}`. Ha pasado ya
+  varias veces; revisa las capturas.
+
+### Lecciones de interfaces funcionales
+
+Patrón a seguir para Consumer, Predicate, Function y BinaryOperator (ver Supplier como referencia):
+
+1. Motor en `src/engine/functional/<interfaz>.ts`: ejemplos deterministas con lambda en texto Java + función
+   pura que simula el comportamiento. Tests en `*.test.ts`.
+2. Visual con `FunctionalMachine` (pasar `inputs` y `output`; `output={null}` = `void`).
+3. Página `src/pages/interfaces-funcionales/<slug>.astro`: firma, animación, por qué existe, dónde se usa con streams.
+4. Marcar `available: true` en `src/data/functionalInterfaces.ts`.
 
 ## Fidelidad a Java (no romper)
 
@@ -92,7 +111,9 @@ Si se añade una operación, documentar aquí su equivalente en el JDK y testear
 
 - [x] **Fase 1:** proyecto base, motor (filter/map/sorted/limit/toList) con tests, visor de `filter → map → toList`, despliegue.
 - [ ] **Fase 2:** Inicio completo: qué es un stream.
-- [ ] **Fase 3:** Interfaces funcionales (Supplier, Consumer, Predicate, Function, BinaryOperator) con animación entrada → salida.
+- [ ] **Fase 3:** Interfaces funcionales con animación entrada → salida.
+  - [x] Supplier (+ orElse vs orElseGet)
+  - [ ] Consumer · [ ] Predicate · [ ] Function · [ ] BinaryOperator
 - [ ] **Fase 4:** Visor de pipeline con más ejemplos (sorted, limit, cortocircuito).
 - [ ] **Fase 5:** Playground para encadenar operaciones predefinidas.
 - [ ] Ajustar estilo a las imágenes de `referencias/` (aún no aportadas). Inspiración: protocol-explorer-alpha.vercel.app (no copiar).

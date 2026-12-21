@@ -1,0 +1,418 @@
+.playground {
+  display: grid;
+  gap: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
+.caption {
+  margin: 0 0 var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* ---------- Selector de ejemplo ---------- */
+.choices {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 48rem) {
+  .choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.choices legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.choice input {
+  margin-top: 0.3rem;
+  accent-color: var(--accent);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.choice span {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.choice code {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Máquina: entra → caja → sale ---------- */
+.machine {
+  display: grid;
+  gap: var(--space-2);
+  align-items: stretch;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 48rem) {
+  .machine {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.side {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-height: 7rem;
+  padding: var(--space-3);
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.sideTitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.nothing {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+
+.nothingIcon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.arrow {
+  justify-self: center;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+@media (max-width: 47.99rem) {
+  .arrow {
+    transform: rotate(90deg);
+  }
+}
+
+.box {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  text-align: center;
+  padding: var(--space-4);
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--anim), box-shadow var(--anim);
+}
+
+.boxActive {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.box p {
+  margin: 0;
+}
+
+.box code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.boxName {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.boxMethod {
+  color: var(--text-muted);
+}
+
+.boxImpl {
+  overflow-wrap: anywhere;
+}
+
+.slot {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.slotLabel {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.slotEmpty {
+  color: var(--text-muted);
+}
+
+.slotValue {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: rgb(61 220 151 / 0.1);
+  animation: emerge var(--anim) ease-out both;
+}
+
+@keyframes emerge {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@media (min-width: 48rem) {
+  @keyframes emerge {
+    from {
+      opacity: 0;
+      transform: translateX(-2rem);
+    }
+  }
+}
+
+/* ---------- Botones ---------- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.actions button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  cursor: pointer;
+}
+
+.actions button:hover:not(:disabled) {
+  border-color: var(--text-muted);
+}
+
+.actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.actions .primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111;
+  font-weight: 600;
+}
+
+.actions .primary code {
+  background: none;
+  border: 0;
+  color: inherit;
+}
+
+/* ---------- Código e historial ---------- */
+.columns {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 52rem) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.codeFigure {
+  margin: 0;
+  min-width: 0;
+}
+
+.codeFigure pre,
+.compareCard pre {
+  margin: 0;
+  padding: var(--space-3) 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.compareCard pre {
+  padding-inline: var(--space-3);
+}
+
+.line {
+  display: block;
+  padding-inline: var(--space-3);
+  border-left: 3px solid transparent;
+}
+
+.lineActive {
+  background: rgb(245 165 36 / 0.14);
+  border-left-color: var(--accent);
+}
+
+.comment {
+  color: var(--success);
+}
+
+.historyBox {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.history li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.historyCall {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.identity,
+.note {
+  margin: 0;
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- orElse vs orElseGet ---------- */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.toggle input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+
+.optionalState {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.compareCard {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.compareTitle {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.console {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  list-style: none;
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.85rem;
+  background: #05070b;
+  border-radius: var(--radius-sm);
+}
+
+.console li::before {
+  content: '> ';
+  color: var(--text-muted);
+}
+
+.verdict {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid;
+}
+
+.verdictOk {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.verdictBad {
+  border-color: var(--danger);
+  color: var(--danger);
+  border-style: dashed;
+}

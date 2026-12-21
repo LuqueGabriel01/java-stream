@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SupplierPlayground from '../../components/functional/SupplierPlayground';
+import OptionalFallbackDemo from '../../components/functional/OptionalFallbackDemo';
+import { functionalInterfaces } from '../../data/functionalInterfaces';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const next = functionalInterfaces[1];
+---
+
+<BaseLayout
+  title="Supplier<T> · Interfaces funcionales · Java Stream Explorer"
+  description="Qué es Supplier en Java: no recibe nada y devuelve un valor cada vez que llamas a get()."
+>
+  <nav aria-label="Ruta de navegación" class="breadcrumb">
+    <ol>
+      <li><a href={`${base}interfaces-funcionales/`}>Interfaces funcionales</a></li>
+      <li aria-current="page"><code>Supplier&lt;T&gt;</code></li>
+    </ol>
+  </nav>
+
+  <article>
+    <header class="intro">
+      <h1><code>Supplier&lt;T&gt;</code>: no recibe nada, devuelve un valor</h1>
+      <p class="lead">
+        Un <code>Supplier</code> es un <strong>proveedor</strong>: guarda la receta para obtener un valor y solo la
+        ejecuta cuando alguien llama a <code>get()</code>.
+      </p>
+
+      <div class="summary">
+        <pre><code>@FunctionalInterface
+public interface Supplier&lt;T&gt; &#123;
+    T get();
+&#125;</code></pre>
+        <dl>
+          <div><dt>Entra</dt><dd>Nada</dd></div>
+          <div><dt>Sale</dt><dd>Un <code>T</code></dd></div>
+          <div><dt>Método</dt><dd><code>get()</code></dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <section aria-labelledby="animacion">
+      <h2 id="animacion">Qué entra y qué sale</h2>
+      <p>
+        Elige un ejemplo y llama a <code>get()</code> varias veces. Compara si los valores cambian y si son el mismo
+        objeto.
+      </p>
+      <SupplierPlayground client:visible />
+    </section>
+
+    <section aria-labelledby="pereza">
+      <h2 id="pereza">Por qué existe: retrasar el trabajo</h2>
+      <p>
+        Pasar un <code>Supplier</code> en lugar de un valor permite que <em>quien lo recibe</em> decida si hace falta
+        calcularlo. El ejemplo clásico es <code>Optional</code>: <code>orElse</code> recibe un valor ya calculado,
+        mientras que <code>orElseGet</code> recibe un <code>Supplier</code>.
+      </p>
+      <p>
+        Imagina que <code>nombrePorDefecto()</code> consulta la base de datos. Cambia el estado del{' '}
+        <code>Optional</code> y observa la consola:
+      </p>
+      <OptionalFallbackDemo client:visible />
+      <p class="tip">
+        <strong>Regla práctica:</strong> si el valor por defecto es una constante, <code>orElse("Invitado")</code> está
+        bien. Si cuesta calcularlo (consulta, llamada HTTP, objeto pesado), usa <code>orElseGet(() -> …)</code>.
+      </p>
+    </section>
+
+    <section aria-labelledby="donde">
+      <h2 id="donde">Dónde lo verás con streams</h2>
+      <ul class="uses">
+        <li>
+          <pre><code>Stream.generate(() -> "ping").limit(3).toList();
+// [ping, ping, ping]</code></pre>
+          <p>
+            <code>generate</code> llama a <code>get()</code> una vez por cada elemento que se pide. Sin{' '}
+            <code>limit</code> sería infinito.
+          </p>
+        </li>
+        <li>
+          <pre><code>nombres.stream()
+       .collect(Collectors.toCollection(TreeSet::new));</code></pre>
+          <p>Le dices al collector <em>cómo crear</em> la colección destino, sin crearla tú.</p>
+        </li>
+        <li>
+          <pre><code>usuarios.stream()
+        .findFirst()
+        .orElseGet(Usuario::anonimo);</code></pre>
+          <p>Solo se construye el usuario anónimo si el stream está vacío.</p>
+        </li>
+      </ul>
+    </section>
+  </article>
+
+  {
+    next && (
+      <nav aria-label="Siguiente lección" class="pager">
+        <p>
+          Siguiente: <code>{next.name}</code>
+          {next.available ? (
+            <a href={`${base}interfaces-funcionales/${next.slug}/`}>Ir a la lección</a>
+          ) : (
+            <span class="soon">(próximamente)</span>
+          )}
+        </p>
+      </nav>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .breadcrumb li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+  }
+
+  .intro {
+    margin-bottom: var(--space-8);
+  }
+
+  h1 {
+    font-size: clamp(1.7rem, 3.5vw + 1rem, 2.6rem);
+    margin: 0 0 var(--space-4);
+    max-width: 48rem;
+  }
+
+  h1 code,
+  h2 code {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+  }
+
+  .lead {
+    font-size: 1.125rem;
+    color: var(--text-muted);
+    max-width: 48rem;
+  }
+
+  .summary {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  @media (min-width: 48rem) {
+    .summary {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+  }
+
+  pre {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    font-size: 0.9rem;
+  }
+
+  .summary dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .summary dl div {
+    padding: var(--space-2) var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  dt {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  section {
+    margin-bottom: var(--space-12);
+  }
+
+  section > p {
+    max-width: 48rem;
+  }
+
+  .tip {
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--info);
+    background: var(--surface);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .uses {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  }
+
+  .uses li {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .uses p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .pager {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+  }
+
+  .pager p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .soon {
+    color: var(--text-muted);
+  }
+</style>

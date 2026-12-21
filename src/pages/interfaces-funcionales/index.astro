@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { functionalInterfaces } from '../../data/functionalInterfaces';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<BaseLayout
+  title="Interfaces funcionales · Java Stream Explorer"
+  description="Supplier, Consumer, Predicate, Function y BinaryOperator explicadas con animaciones."
+>
+  <header class="intro">
+    <p class="eyebrow">Interfaces funcionales</p>
+    <h1>Las piezas que encajas en un stream</h1>
+    <p class="lead">
+      Una interfaz funcional tiene <strong>un único método abstracto</strong>, así que puedes implementarla con una
+      lambda o una referencia a método. Cada operación de un stream recibe una de ellas: <code>filter</code> un{' '}
+      <code>Predicate</code>, <code>map</code> una <code>Function</code>… La clave para entenderlas es fijarse en{' '}
+      <strong>qué entra y qué sale</strong>.
+    </p>
+  </header>
+
+  <ul class="cards">
+    {
+      functionalInterfaces.map((fi) => (
+        <li class:list={['card', { soon: !fi.available }]}>
+          <h2>
+            {fi.available ? (
+              <a href={`${base}interfaces-funcionales/${fi.slug}/`}>
+                <code>{fi.name}</code>
+              </a>
+            ) : (
+              <code>{fi.name}</code>
+            )}
+          </h2>
+          <p class="method">
+            <code>{fi.method}</code>
+          </p>
+          <dl>
+            <dt>Entra</dt>
+            <dd>{fi.takes}</dd>
+            <dt>Sale</dt>
+            <dd>{fi.returns}</dd>
+          </dl>
+          {!fi.available && <p class="badge">Próximamente</p>}
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<style>
+  .intro {
+    max-width: 48rem;
+    margin-bottom: var(--space-8);
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+  }
+
+  h1 {
+    font-size: clamp(1.9rem, 4vw + 1rem, 2.75rem);
+    margin: var(--space-2) 0 var(--space-4);
+  }
+
+  .lead {
+    font-size: 1.125rem;
+    color: var(--text-muted);
+  }
+
+  .lead strong {
+    color: var(--text);
+  }
+
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+
+  .card {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .card:not(.soon):has(a:hover),
+  .card:not(.soon):has(a:focus-visible) {
+    border-color: var(--accent);
+  }
+
+  .card h2 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .card h2 code {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .card a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Toda la tarjeta es clicable, pero el enlace real sigue siendo el título. */
+  .card a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .method {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+  }
+
+  dt {
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .soon {
+    opacity: 0.7;
+  }
+
+  .badge {
+    justify-self: start;
+    margin: 0;
+    font-size: 0.75rem;
+    padding: 0.1rem var(--space-2);
+    border: 1px dashed var(--text-muted);
+    border-radius: 999px;
+    color: var(--text-muted);
+  }
+</style>
