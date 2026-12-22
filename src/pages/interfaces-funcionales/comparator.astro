@@ -1,0 +1,125 @@
+---
+import LessonLayout from '@/layouts/LessonLayout.astro';
+import ComparatorPlayground from '@/components/functional/comparator/ComparatorPlayground';
+import PipelineExamples from '@/components/stream/examples/PipelineExamples';
+
+const variants = [
+  { id: 'sorted-by-length', label: 'Por longitud', code: 'sorted(Comparator.comparing(String::length))' },
+  { id: 'sorted-reverse', label: 'Orden inverso', code: 'sorted(Comparator.reverseOrder())' },
+] as const;
+---
+
+<LessonLayout
+  title="Comparator<T> · Interfaces funcionales · Java Stream Explorer"
+  description="Qué es Comparator en Java: compara dos valores y su signo decide el orden. comparing, thenComparing y reversed."
+  section="interfaces-funcionales"
+  slug="comparator"
+  crumb="Comparator<T>"
+>
+  <header class="intro">
+    <h1><code>Comparator&lt;T&gt;</code>: decide quién va antes</h1>
+    <p class="lead">
+      Un <code>Comparator</code> recibe <strong>dos valores</strong> y devuelve un <code>int</code>. Lo único que
+      importa es el <strong>signo</strong>: negativo si el primero va antes, cero si empatan y positivo si va después.
+      Es lo que recibe <code>sorted</code> para ordenar con un criterio distinto del orden natural.
+    </p>
+
+    <div class="summary">
+      <pre><code>@FunctionalInterface
+public interface Comparator&lt;T&gt; &#123;
+    int compare(T o1, T o2);
+
+    default Comparator&lt;T&gt; reversed() &#123; … &#125;
+    default Comparator&lt;T&gt; thenComparing(Comparator&lt;? super T&gt; other) &#123; … &#125;
+    static &lt;T, U extends Comparable&lt;? super U&gt;&gt;
+        Comparator&lt;T&gt; comparing(Function&lt;? super T, ? extends U&gt; keyExtractor) &#123; … &#125;
+    static &lt;T extends Comparable&lt;? super T&gt;&gt; Comparator&lt;T&gt; naturalOrder() &#123; … &#125;
+    static &lt;T extends Comparable&lt;? super T&gt;&gt; Comparator&lt;T&gt; reverseOrder() &#123; … &#125;
+&#125;</code></pre>
+      <dl>
+        <div><dt>Entra</dt><dd>Dos <code>T</code></dd></div>
+        <div><dt>Sale</dt><dd><code>int</code> (solo importa el signo)</dd></div>
+        <div><dt>Método</dt><dd><code>compare(o1, o2)</code></dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <section aria-labelledby="animacion">
+    <h2 id="animacion">Qué entra y qué sale</h2>
+    <p>
+      Prueba cada Comparator con los mismos pares. Fíjate en <code>("Ana", "Bea")</code>, que empatan en longitud, y en{' '}
+      <code>("Ana", "ana")</code>: en el orden natural, las mayúsculas van antes que las minúsculas.
+    </p>
+    <ComparatorPlayground client:visible />
+    <p class="tip">
+      <strong>Solo importa el signo.</strong> <code>"Ana".compareTo("Luis")</code> devuelve <code>-11</code>, la
+      diferencia entre <code>'A'</code> y <code>'L'</code>, no <code>-1</code>. Nunca compares el resultado con{' '}
+      <code>== -1</code>: usa <code>&lt; 0</code>, <code>== 0</code> o <code>&gt; 0</code>.
+    </p>
+  </section>
+
+  <section aria-labelledby="streams">
+    <h2 id="streams">Comparator dentro de un stream: <code>sorted</code></h2>
+    <p>
+      <code>sorted()</code> sin argumentos usa el orden natural. Con un <code>Comparator</code> ordenas por el criterio
+      que quieras. Fíjate en el primer ejemplo: <code>"Ana"</code> y <code>"Bea"</code> empatan, y salen en el mismo
+      orden en que estaban.
+    </p>
+    <PipelineExamples client:visible variants={variants} legend="Elige el Comparator" />
+  </section>
+
+  <section aria-labelledby="cuidado">
+    <h2 id="cuidado">Cuidado: no compares restando</h2>
+    <p>
+      Es tentador escribir <code>(a, b) -&gt; a - b</code>, pero con números grandes la resta se desborda y el signo sale
+      al revés:
+    </p>
+    <ul class="compare">
+      <li class="bad">
+        <h3>✗ Evitar</h3>
+        <pre><code>Comparator&lt;Integer&gt; restando = (a, b) -&gt; a - b;
+restando.compare(Integer.MIN_VALUE, 1);   // 2147483647 (¡positivo!)</code></pre>
+        <p><code>Integer.MIN_VALUE - 1</code> se desborda y da el número positivo más grande.</p>
+      </li>
+      <li class="good">
+        <h3>✓ Mejor</h3>
+        <pre><code>Comparator&lt;Integer&gt; bien = Integer::compare;
+bien.compare(Integer.MIN_VALUE, 1);       // -1</code></pre>
+        <p>
+          <code>Integer.compare</code> o <code>Comparator.naturalOrder()</code> no se desbordan nunca.
+        </p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="donde">
+    <h2 id="donde">Dónde lo verás</h2>
+    <ul class="uses">
+      <li>
+        <pre><code>personas.sort(Comparator.comparing(Persona::getApellido)
+        .thenComparing(Persona::getNombre));</code></pre>
+        <p>
+          Ordenar por varios campos: <code>thenComparing</code> también acepta directamente la función que extrae la
+          clave.
+        </p>
+      </li>
+      <li>
+        <pre><code>Optional&lt;String&gt; masLargo = nombres.stream()
+        .max(Comparator.comparing(String::length));</code></pre>
+        <p><code>max</code> y <code>min</code> reciben un Comparator y devuelven un <code>Optional</code>.</p>
+      </li>
+      <li>
+        <pre><code>Set&lt;String&gt; ordenados = new TreeSet&lt;&gt;(String.CASE_INSENSITIVE_ORDER);</code></pre>
+        <p>
+          <code>TreeSet</code> y <code>TreeMap</code> usan un Comparator para mantenerse ordenados. Este ignora
+          mayúsculas y minúsculas, así que para el conjunto <code>"Ana"</code> y <code>"ana"</code> son el mismo
+          elemento: si añades los dos, solo se guarda uno.
+        </p>
+      </li>
+    </ul>
+    <p class="tip">
+      <strong>¿Por qué es funcional si también declara <code>equals</code>?</strong> Porque <code>equals</code> ya
+      existe en <code>Object</code> y no cuenta: el único método abstracto propio es <code>compare</code>.
+    </p>
+  </section>
+</LessonLayout>

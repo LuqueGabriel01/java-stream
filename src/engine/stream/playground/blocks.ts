@@ -7,6 +7,7 @@
  * TS puro: sin React ni DOM.
  */
 import { SimStream } from '@/engine/stream/simulation/stream';
+import { integerCompare, javaStringCompare } from '@/engine/functional/comparator/comparator';
 import type { Trace, Value } from '@/engine/stream/simulation/types';
 
 /** Tipo de los elementos del stream en cada punto del pipeline. */
@@ -152,6 +153,29 @@ export const intermediateBlocks: readonly IntermediateBlock[] = [
     accepts: 'any',
     produces: 'same',
     apply: (s) => s.sorted(),
+  },
+  {
+    kind: 'intermediate',
+    id: 'sorted-reverse',
+    code: 'sorted(Comparator.reverseOrder())',
+    hint: 'Ordena al revés (de mayor a menor, o de la Z a la A).',
+    accepts: 'any',
+    produces: 'same',
+    // Integer.compare o String.compareTo con los operandos intercambiados, como Java.
+    apply: (s) =>
+      s.sorted('Comparator.reverseOrder()', (a, b) =>
+        typeof a === 'number' ? integerCompare(num(b), num(a)) : javaStringCompare(str(b), str(a)),
+      ),
+  },
+  {
+    kind: 'intermediate',
+    id: 'sorted-by-length',
+    code: 'sorted(Comparator.comparing(String::length))',
+    hint: 'Ordena por longitud; los empates conservan su orden.',
+    accepts: 'String',
+    produces: 'same',
+    apply: (s) =>
+      s.sorted('Comparator.comparing(String::length)', (a, b) => integerCompare(str(a).length, str(b).length)),
   },
   {
     kind: 'intermediate',

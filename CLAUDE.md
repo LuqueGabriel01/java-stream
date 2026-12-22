@@ -56,7 +56,8 @@ src/
       index.ts                  API pública del motor: el resto de la web importa de '@/engine/stream'
       simulation/               Cómo se ejecuta un stream
         types.ts                  Modelo: operaciones, TraceEvent, Trace, Reduction
-        stream.ts                 SimStream: API fluida (filter, map, peek, sorted, limit, toList, forEach, reduce)
+        stream.ts                 SimStream: API fluida (filter, map, flatMap, peek, sorted, limit, toList, forEach, reduce)
+        tests/                    … y flatMap (orden, vacío, cortocircuito de Java 10+)
         simulate.ts               Cadena de Sinks → traza de eventos (aquí vive la fidelidad a Java)
         tests/                    basics, stateful (sorted/limit), consumers (peek/forEach), reduce + testUtils
       presentation/             Qué se muestra de una traza
@@ -70,6 +71,8 @@ src/
     functional/
       supplier/                 supplier.ts (+ optionalFallback.ts: orElse vs orElseGet)
       consumer/  predicate/  function/  binaryOperator/       <interfaz>.ts + <interfaz>.test.ts
+      comparator/               comparator.ts (valores EXACTOS de Java: String.compareTo da la diferencia de
+                                caracteres) + comparator.jvm.test.ts (contra la JVM)
     lambda/                     Un archivo por sección de la lección (verificados con javac)
       desugar.ts                  Clase anónima → lambda paso a paso
       forms.ts                    Formas válidas (sección "Anatomía")
@@ -91,7 +94,7 @@ src/
       shared/                   FunctionalMachine (entra → caja → sale) + shared.module.css
       supplier/                 SupplierPlayground + OptionalFallbackDemo
       consumer/                 ConsumerPlayground + ConsumerStreamDemo (Consumer.module.css común a los dos)
-      predicate/  function/  binaryOperator/                   <Interfaz>Playground.tsx + .module.css
+      predicate/  function/  binaryOperator/  comparator/      <Interfaz>Playground.tsx + .module.css
     lambda/                     LambdaDesugar, LambdaQuiz, CaptureDemo, MethodRefCards + shared.module.css
   layouts/                      BaseLayout.astro, LessonLayout.astro
   pages/                        Rutas (no se pueden mover: la ruta sale de la carpeta)
@@ -152,7 +155,7 @@ y pinta `snapshotAt(trace, step)`. Reproducir, pausar y retroceder no recalculan
 
 ### Lecciones de interfaces funcionales
 
-Patrón seguido por las cinco lecciones (úsalo si se añaden más interfaces, p. ej. BiFunction o UnaryOperator):
+Patrón seguido por las seis lecciones (úsalo si se añaden más interfaces, p. ej. BiFunction o UnaryOperator):
 
 1. Motor en `src/engine/functional/<interfaz>/<interfaz>.ts`: ejemplos deterministas con lambda en texto Java +
    función pura que simula el comportamiento. Test al lado.
@@ -244,6 +247,8 @@ de antemano, `all` son los estados de todos los pasos (ver `PipelinePlayer`: `al
   - [x] Predicate (+ and/or con cortocircuito, filter en PipelinePlayer, Predicate.not)
   - [x] Function (+ andThen vs compose, map en PipelinePlayer, UnaryOperator/BiFunction/ToIntFunction)
   - [x] BinaryOperator (+ reduce con/sin identidad en el motor, asociatividad, identidad neutra)
+  - [x] Comparator (+ comparing/thenComparing/reversed, sorted con Comparator, desbordamiento de a - b)
+- [x] **flatMap**: motor (Java 10+), página en Operaciones y piezas del taller
 - [x] **Fase 4:** Sección Operaciones: una página por operación (filter, map, peek, sorted, limit, toList,
   forEach, reduce) con el visor y varios ejemplos; consola en el visor para peek/forEach.
   Para añadir una operación: ejemplo(s) en `data/streamExamples.ts`, entrada en `data/operations.ts` y test en

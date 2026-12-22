@@ -113,6 +113,7 @@ export const operations: readonly OperationLesson[] = [
     kind: 'intermedia',
     traits: ['perezosa', 'con estado'],
     signature: 'Stream<T> sorted()\nStream<T> sorted(Comparator<? super T> comparator)',
+    receives: { name: 'Comparator', slug: 'comparator' },
     summary: 'Ordena los elementos, por orden natural o con un Comparator.',
     points: [
       'Es una operación con estado: no puede emitir nada hasta haber visto todos los elementos, así que los guarda en un buffer.',
@@ -124,6 +125,7 @@ export const operations: readonly OperationLesson[] = [
     variants: [
       { id: 'sorted-map', label: 'Ordenar y transformar', code: 'sorted().map(n -> n * 10)' },
       { id: 'sorted-limit', label: 'Ordenar y quedarse con 2', code: 'sorted().limit(2)' },
+      { id: 'sorted-by-length', label: 'Con un Comparator', code: 'sorted(Comparator.comparing(String::length))' },
     ],
   },
   {

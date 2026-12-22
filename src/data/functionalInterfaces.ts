@@ -21,4 +21,12 @@ export const functionalInterfaces: readonly FunctionalInterfaceLesson[] = [
     returns: 'Un T',
     available: true,
   },
+  {
+    slug: 'comparator',
+    name: 'Comparator<T>',
+    method: 'int compare(T o1, T o2)',
+    takes: 'Dos T',
+    returns: 'int (su signo)',
+    available: true,
+  },
 ];

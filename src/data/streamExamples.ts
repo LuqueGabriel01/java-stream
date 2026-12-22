@@ -1,4 +1,9 @@
 import { SimStream, type Trace, type Value } from '@/engine/stream';
+import {
+  COMPARATOR_LIST,
+  comparingInt,
+  reverseOrder,
+} from '@/engine/functional/comparator/comparator';
 
 /**
  * Ejemplos predefinidos para PipelinePlayer.
@@ -19,6 +24,8 @@ const asNumber = (v: Value) => v as number;
 const sum = (a: Value, b: Value) => asNumber(a) + asNumber(b);
 const isEven = (n: Value) => asNumber(n) % 2 === 0;
 const isLong = (s: Value) => String(s).length > 3;
+// Los Comparator del visor salen del mismo motor que la lección (valores exactos de Java).
+const byLength = comparingInt('String::length', (s) => s.length);
 
 export const examples = {
   // ---------- Sección Operaciones ----------
@@ -71,6 +78,20 @@ export const examples = {
       SimStream.of('Ana', 'Luis', 'Marta')
         .filter('s -> s.length() > 3', isLong)
         .forEach('s -> System.out.println("Hola, " + s)', (s) => `Hola, ${s}`),
+  },
+  'sorted-by-length': {
+    title: 'sorted con Comparator → toList',
+    run: () =>
+      SimStream.of(...COMPARATOR_LIST)
+        .sorted('Comparator.comparing(String::length)', (a, b) => byLength.compare(String(a), String(b)).result)
+        .toList(),
+  },
+  'sorted-reverse': {
+    title: 'sorted en orden inverso → toList',
+    run: () =>
+      SimStream.of(...COMPARATOR_LIST)
+        .sorted('Comparator.reverseOrder()', (a, b) => reverseOrder.compare(String(a), String(b)).result)
+        .toList(),
   },
   'flatmap-split': {
     title: 'flatMap → toList',
