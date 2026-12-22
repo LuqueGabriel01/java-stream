@@ -23,6 +23,21 @@ export interface OperationLesson {
   readonly summary: string;
   /** Ideas clave (texto con `código`). */
   readonly points: readonly string[];
+  /** Ejemplos del visor principal. Vacío si la página se organiza en `sections`. */
+  readonly variants: readonly ExampleVariant[];
+  /** Apartados con su propio visor (p. ej. un Collector por apartado en `collect`). */
+  readonly sections?: readonly OperationSection[];
+}
+
+/** Un apartado de una página de operación: firma, explicación y su visor con ejemplos. */
+export interface OperationSection {
+  /** id del encabezado (ancla de la página). */
+  readonly id: string;
+  readonly name: string;
+  readonly signature: string;
+  readonly receives?: { readonly name: string; readonly slug: string };
+  readonly summary: string;
+  readonly points: readonly string[];
   readonly variants: readonly ExampleVariant[];
 }
 
@@ -197,6 +212,91 @@ export const operations: readonly OperationLesson[] = [
       'El operador debe ser asociativo y la identidad neutra (`0` para sumar, `1` para multiplicar) para que funcione también en paralelo.',
     ],
     variants: reduceVariants,
+  },
+  {
+    slug: 'collect',
+    name: 'collect',
+    kind: 'terminal',
+    traits: [],
+    signature: '<R, A> R collect(Collector<? super T, A, R> collector)',
+    summary: 'Acumula los elementos en un contenedor (un Map, un String…) siguiendo la receta de un Collector.',
+    points: [
+      'Un `Collector` es una receta de cuatro funciones: el `supplier` crea el contenedor vacío (al invocar `collect`, antes de leer nada), el `accumulator` mete en él cada elemento, el `combiner` une contenedores parciales (solo en streams paralelos) y el `finisher` lo convierte en el resultado final.',
+      'No hace falta escribirlos a mano: la clase `Collectors` trae los habituales. Aquí verás `groupingBy`, `partitioningBy`, `joining` y `toMap`.',
+      'Sigue siendo elemento a elemento: cada uno llega al `accumulator` en cuanto termina de recorrer el pipeline.',
+      'Antes de Java 16 la forma de obtener una lista era `collect(Collectors.toList())`. Hoy suele bastar con `toList()`.',
+    ],
+    variants: [],
+    sections: [
+      {
+        id: 'grouping-by',
+        name: 'groupingBy',
+        signature:
+          'groupingBy(Function<? super T, ? extends K> classifier)\ngroupingBy(Function<? super T, ? extends K> classifier, Collector<? super T, A, D> downstream)',
+        receives: { name: 'Function', slug: 'function' },
+        summary: 'Agrupa los elementos en un Map según una clave que calcula una Function.',
+        points: [
+          'El clasificador (una `Function`) calcula la clave de cada elemento. El primero de cada clave crea su grupo; los siguientes se añaden al final de su lista.',
+          'Devuelve un `Map<K, List<T>>`. Con un segundo Collector (el downstream) decides qué se guarda en cada grupo: con `Collectors.counting()` obtienes un `Map<K, Long>` con cuántos hay. También existen `mapping`, `toSet`, `summingInt`…',
+          'Es un `HashMap`: las claves salen en el orden de su tabla interna (según su `hashCode`), no en el de llegada. Si necesitas las claves ordenadas: `groupingBy(f, TreeMap::new, Collectors.toList())`.',
+        ],
+        variants: [
+          { id: 'collect-grouping', label: 'Agrupar por longitud', code: 'groupingBy(String::length)' },
+          { id: 'collect-grouping-counting', label: 'Contar por grupo', code: 'groupingBy(String::length, counting())' },
+        ],
+      },
+      {
+        id: 'partitioning-by',
+        name: 'partitioningBy',
+        signature: 'partitioningBy(Predicate<? super T> predicate)',
+        receives: { name: 'Predicate', slug: 'predicate' },
+        summary: 'Divide los elementos en dos listas: los que cumplen un Predicate y los que no.',
+        points: [
+          'Es un caso especial de agrupar con clave `Boolean`: devuelve un `Map<Boolean, List<T>>`.',
+          'A diferencia de `groupingBy(n -> n > 4)`, las dos claves (`false` y `true`) existen desde el principio y aparecen siempre, aunque una lista quede vacía.',
+          'También admite un downstream: `partitioningBy(p, Collectors.counting())` cuenta cuántos cumplen y cuántos no.',
+        ],
+        variants: [
+          { id: 'collect-partitioning', label: 'Mayores que 4', code: 'partitioningBy(n -> n > 4)' },
+          { id: 'collect-partitioning-empty', label: 'Una lista vacía', code: 'partitioningBy(n -> n > 10)' },
+        ],
+      },
+      {
+        id: 'joining',
+        name: 'joining',
+        signature: 'joining()\njoining(CharSequence delimiter)\njoining(CharSequence delimiter, CharSequence prefix, CharSequence suffix)',
+        summary: 'Une los elementos, que deben ser texto, en un único String.',
+        points: [
+          'Solo funciona con un `Stream<String>` (o de otro `CharSequence`): con números no compila. Conviértelos antes con `map(String::valueOf)`.',
+          'El delimitador va entre elementos: nunca delante del primero ni detrás del último.',
+          'El prefijo y el sufijo los añade el finisher al terminar, así que aparecen aunque el stream esté vacío: el resultado sería `"[]"`.',
+          'Por dentro va llenando un único `StringJoiner`. Es mucho más eficiente que `reduce("", (a, b) -> a + b)`, que crea un String nuevo en cada paso.',
+        ],
+        variants: [
+          { id: 'collect-joining', label: 'Con delimitador', code: 'joining(", ")' },
+          { id: 'collect-joining-prefix', label: 'Con prefijo y sufijo', code: 'joining(", ", "[", "]")' },
+        ],
+      },
+      {
+        id: 'to-map',
+        name: 'toMap',
+        signature:
+          'toMap(Function<? super T, ? extends K> keyMapper, Function<? super T, ? extends U> valueMapper)\ntoMap(Function<…> keyMapper, Function<…> valueMapper, BinaryOperator<U> mergeFunction)',
+        receives: { name: 'Function', slug: 'function' },
+        summary: 'Construye un Map calculando una clave y un valor para cada elemento.',
+        points: [
+          'Recibe dos `Function`: una calcula la clave y la otra el valor.',
+          'Si dos elementos dan la misma clave y no hay función de merge, lanza `IllegalStateException: Duplicate key…` en ese mismo momento: el stream se corta y no hay resultado.',
+          'Con un tercer argumento, un `BinaryOperator` (la función de merge), decides qué valor queda: `(a, b) -> a` conserva el primero, `Integer::sum` los suma…',
+          'Ningún valor puede ser `null` (lanza `NullPointerException`). Devuelve un `HashMap`; con un cuarto argumento eliges otro tipo de Map: `LinkedHashMap::new` conserva el orden de llegada.',
+        ],
+        variants: [
+          { id: 'collect-tomap', label: 'Nombre → longitud', code: 'toMap(s -> s, String::length)' },
+          { id: 'collect-tomap-duplicate', label: 'Clave repetida', code: 'toMap(String::length, s -> s)' },
+          { id: 'collect-tomap-merge', label: 'Con función de merge', code: 'toMap(…, (a, b) -> a + "-" + b)' },
+        ],
+      },
+    ],
   },
 ];
 

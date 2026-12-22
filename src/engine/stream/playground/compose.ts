@@ -112,6 +112,15 @@ export function elementTypeAtEnd(draft: Draft): ElementType {
   return a.types[terminalIndex >= 0 ? terminalIndex : a.types.length - 1]!;
 }
 
+/**
+ * Tipo Java del resultado según la pieza terminal (p. ej. `Map<Integer, List<String>>`), o
+ * undefined si no hay terminal o es `void`. Lo fija la pieza, como el compilador: no depende de los datos.
+ */
+export function resultTypeAtEnd(draft: Draft): string | undefined {
+  const { terminal } = analyze(draft);
+  return terminal?.resultType(elementTypeAtEnd(draft)) ?? undefined;
+}
+
 /** Ejecuta el pipeline en el simulador. Solo si `analyze(draft).canRun`. */
 export function run(draft: Draft): Trace {
   const a = analyze(draft);

@@ -24,14 +24,16 @@ interface ViewProps {
   title: string;
   /** Tipo de los elementos al llegar a la terminal, si se conoce (para el código Java). */
   elementType?: string | undefined;
+  /** Tipo de la variable `result`, si se conoce (p. ej. `Map<Integer, List<String>>` en el taller). */
+  resultType?: string | undefined;
 }
 
 /**
  * Visor paso a paso de una traza ya calculada.
  * Toda la simulación ocurre en el motor (`src/engine`); aquí solo se pinta.
  */
-export function PipelineView({ trace, title, elementType }: ViewProps) {
-  const lines = useMemo(() => toJavaLines(trace, elementType), [trace, elementType]);
+export function PipelineView({ trace, title, elementType, resultType }: ViewProps) {
+  const lines = useMemo(() => toJavaLines(trace, elementType, resultType), [trace, elementType, resultType]);
   const player = usePlayer(trace.events.length);
   // Estado en cada paso: las zonas <Stable> reservan el alto del mayor para que los botones no se muevan.
   const allSnapshots = useMemo(

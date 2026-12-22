@@ -3,6 +3,7 @@ import type {
   IntermediateOp,
   PipelineDefinition,
   SimBinaryOperator,
+  SimCollector,
   SimConsumer,
   TerminalOp,
   Trace,
@@ -14,7 +15,7 @@ import type {
  *
  * Igual que en Java, las operaciones intermedias solo *describen* el pipeline
  * (devuelven un objeto nuevo e inmutable) y no ejecutan ninguna lambda.
- * Todo el trabajo ocurre al llamar a una operación terminal (`toList()`, `forEach()` o `reduce()`).
+ * Todo el trabajo ocurre al llamar a una operación terminal (`toList()`, `forEach()`, `reduce()` o `collect()`).
  *
  * El primer argumento de cada operación es la lambda tal como se escribiría
  * en Java, para mostrarla en el código resaltado.
@@ -117,5 +118,17 @@ export class SimStream {
    */
   reduceOptional(lambda: string, accumulator: SimBinaryOperator): Trace {
     return simulate(this.reduceOptionalDefinition(lambda, accumulator));
+  }
+
+  collectDefinition(collector: SimCollector): PipelineDefinition {
+    return this.definition({ kind: 'collect', code: `collect(${collector.code})`, collector });
+  }
+
+  /**
+   * `<R, A> R collect(Collector<? super T, A, R> collector)`: resultado en `trace.collection`.
+   * Los Collectors se construyen con `Collectors` (engine/stream/collectors/collectors.ts).
+   */
+  collect(collector: SimCollector): Trace {
+    return simulate(this.collectDefinition(collector));
   }
 }

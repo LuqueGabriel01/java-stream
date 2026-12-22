@@ -5,6 +5,7 @@
 import { printedLines } from '@/engine/stream/simulation/simulate';
 import { toJavaLines } from '@/engine/stream/presentation/javaCode';
 import { formatReduction } from '@/engine/stream/presentation/describe';
+import { formatCollection } from '@/engine/stream/collectors/collectors';
 import type { Trace } from '@/engine/stream/simulation/types';
 import type { JvmCase } from '@/engine/testing/jvm';
 
@@ -13,18 +14,22 @@ export interface StreamCase extends JvmCase {
   readonly expected: readonly string[];
 }
 
-export function streamCase(key: string, trace: Trace, elementType?: string): StreamCase {
-  const code = toJavaLines(trace, elementType)
+export function streamCase(key: string, trace: Trace, elementType?: string, resultType?: string): StreamCase {
+  const code = toJavaLines(trace, elementType, resultType)
     .map((l) => l.text)
     .join('\n');
   const terminal = trace.definition.terminal.kind;
   const printsResult = terminal !== 'forEach';
 
   const expected = printedLines(trace.events);
-  if (terminal === 'toList') expected.push(`[${trace.result.join(', ')}]`);
+  if (trace.exception) expected.push(trace.exception);
+  else if (terminal === 'toList') expected.push(`[${trace.result.join(', ')}]`);
+  else if (trace.collection) expected.push(formatCollection(trace.collection));
   else if (printsResult && trace.reduction) expected.push(formatReduction(trace.reduction));
 
-  return { key, body: `${code}\n${printsResult ? '    System.out.println(result);' : ''}`, expected };
+  // try/catch: si el stream lanza una excepción, se imprime como `System.out.println(e)`.
+  const body = `    try {\n${code}\n${printsResult ? '    System.out.println(result);\n' : ''}    } catch (RuntimeException e) {\n      System.out.println(e);\n    }`;
+  return { key, body, expected };
 }
 
 /** Diferencias entre lo que imprimió Java y lo que esperaba el simulador, legibles. */

@@ -6,6 +6,7 @@ import {
   availability,
   draftKey,
   elementTypeAtEnd,
+  resultTypeAtEnd,
   removeBlock,
   run,
   type Draft,
@@ -187,13 +188,14 @@ export default function StreamPlayground() {
             key={key}
             trace={trace}
             elementType={elementTypeAtEnd(draft)}
+            resultType={resultTypeAtEnd(draft)}
             title="construido por ti"
           />
         ) : (
           <p className={styles.waiting}>
             {analysis.issues.length > 0
               ? 'Hay piezas que no encajan (en rojo): quítalas para poder ejecutar el pipeline.'
-              : 'Añade una operación terminal (toList, forEach o reduce) para poner el pipeline en marcha. Sin ella, en Java no se ejecuta nada: las operaciones intermedias son perezosas.'}
+              : 'Añade una operación terminal (toList, forEach, reduce o collect) para poner el pipeline en marcha. Sin ella, en Java no se ejecuta nada: las operaciones intermedias son perezosas.'}
           </p>
         )}
       </section>

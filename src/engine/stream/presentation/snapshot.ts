@@ -1,5 +1,5 @@
 import { printedLines } from '@/engine/stream/simulation/simulate';
-import type { Item, StageIndex, Trace, TraceEvent, Value } from '@/engine/stream/simulation/types';
+import type { CollectorState, Item, StageIndex, Trace, TraceEvent, Value } from '@/engine/stream/simulation/types';
 
 /** Qué le pasa a la ficha visible en el paso actual. */
 export type TokenStatus =
@@ -12,7 +12,9 @@ export type TokenStatus =
   | 'consumed'
   | 'accumulated'
   | 'expanded'
-  | 'emitted';
+  | 'emitted'
+  /** Con este elemento se lanzó una excepción. */
+  | 'thrown';
 
 export interface Token {
   readonly item: Item;
@@ -48,6 +50,10 @@ export interface Snapshot {
   readonly accumulator: Value | null;
   /** Salida de consola acumulada (peek / forEach). */
   readonly printed: readonly string[];
+  /** Contenedor del Collector de `collect` (null = aún no creado o no es collect). */
+  readonly collector: CollectorState | null;
+  /** Excepción que interrumpió el stream (solo en el último paso de una traza que acaba en `throw`). */
+  readonly exception: string | null;
 }
 
 function tokenFor(event: TraceEvent): Token | null {
@@ -69,7 +75,10 @@ function tokenFor(event: TraceEvent): Token | null {
     case 'limit':
       return { item: event.item, stage: event.stage, status: event.passed ? 'passed' : 'dropped' };
     case 'collect':
+    case 'collector-accept':
       return { item: event.item, stage: event.stage, status: 'collected' };
+    case 'throw':
+      return { item: event.item, stage: event.stage, status: 'thrown' };
     case 'reduce-first':
     case 'accumulate':
       return { item: event.item, stage: event.stage, status: 'accumulated' };
@@ -87,6 +96,8 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
   const cancelledStages = new Set<StageIndex>();
   let collected: readonly Item[] = [];
   let accumulator: Value | null = null;
+  let collector: CollectorState | null = null;
+  let exception: string | null = null;
 
   for (let i = 0; i < clamped; i++) {
     const e = events[i]!;
@@ -102,6 +113,9 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
     else if (e.type === 'reduce-init') accumulator = e.value;
     else if (e.type === 'reduce-first') accumulator = e.item.value;
     else if (e.type === 'accumulate') accumulator = e.after;
+    else if (e.type === 'collector-init' || e.type === 'collector-accept' || e.type === 'collector-finish') {
+      collector = e.state;
+    } else if (e.type === 'throw') exception = e.exception;
   }
 
   // Al emitir desde sorted, el elemento sale del buffer.
@@ -125,7 +139,7 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
     total: events.length,
     current,
     started: clamped > 0,
-    finished: current?.type === 'end',
+    finished: current?.type === 'end' || current?.type === 'throw',
     pending: definition.source.slice(pulled).map((value, k) => ({ id: pulled + k, value })),
     cancelled,
     cancelledStages,
@@ -134,5 +148,7 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
     collected,
     accumulator,
     printed: printedLines(events, clamped),
+    collector,
+    exception,
   };
 }

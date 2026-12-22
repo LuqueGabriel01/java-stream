@@ -1,4 +1,4 @@
-import { SimStream, type Trace, type Value } from '@/engine/stream';
+import { Collectors, SimStream, type Trace, type Value } from '@/engine/stream';
 import {
   COMPARATOR_LIST,
   comparingInt,
@@ -26,6 +26,8 @@ const isEven = (n: Value) => asNumber(n) % 2 === 0;
 const isLong = (s: Value) => String(s).length > 3;
 // Los Comparator del visor salen del mismo motor que la lección (valores exactos de Java).
 const byLength = comparingInt('String::length', (s) => s.length);
+/** Nombres para groupingBy: hay longitudes repetidas (3 y 4) y una sola (2 y 5). */
+const NAMES = ['Ana', 'Luis', 'Bea', 'Marta', 'Mo', 'Iker'] as const;
 
 export const examples = {
   // ---------- Sección Operaciones ----------
@@ -116,6 +118,61 @@ export const examples = {
         .flatMap('n -> Stream.of(n, n * 10, n * 100)', (n) => [n, asNumber(n) * 10, asNumber(n) * 100])
         .limit(2)
         .toList(),
+  },
+
+  // ---------- collect y Collectors ----------
+  'collect-grouping': {
+    title: 'collect(groupingBy)',
+    run: () =>
+      SimStream.of(...NAMES).collect(Collectors.groupingBy('String::length', (s) => String(s).length)),
+  },
+  'collect-grouping-counting': {
+    title: 'collect(groupingBy con counting)',
+    run: () =>
+      SimStream.of(...NAMES).collect(Collectors.groupingBy('String::length', (s) => String(s).length, 'counting')),
+  },
+  'collect-partitioning': {
+    title: 'collect(partitioningBy)',
+    run: () => SimStream.of(5, 3, 8, 1, 9, 2).collect(Collectors.partitioningBy('n -> n > 4', (n) => asNumber(n) > 4)),
+  },
+  'collect-partitioning-empty': {
+    title: 'collect(partitioningBy) con una partición vacía',
+    run: () => SimStream.of(5, 3, 8).collect(Collectors.partitioningBy('n -> n > 10', (n) => asNumber(n) > 10)),
+  },
+  'collect-joining': {
+    title: 'collect(joining)',
+    run: () => SimStream.of('Ana', 'Luis', 'Marta').collect(Collectors.joining(', ')),
+  },
+  'collect-joining-prefix': {
+    title: 'filter → collect(joining con prefijo y sufijo)',
+    run: () =>
+      SimStream.of('Ana', 'Luis', 'Marta', 'Mo')
+        .filter('s -> s.length() > 3', isLong)
+        .collect(Collectors.joining(', ', '[', ']')),
+  },
+  'collect-tomap': {
+    title: 'collect(toMap)',
+    run: () =>
+      SimStream.of('Ana', 'Luis', 'Marta').collect(
+        Collectors.toMap('s -> s', (s) => s, 'String::length', (s) => String(s).length),
+      ),
+  },
+  'collect-tomap-duplicate': {
+    title: 'collect(toMap) con una clave repetida',
+    run: () =>
+      SimStream.of('Ana', 'Luis', 'Bea', 'Marta').collect(
+        Collectors.toMap('String::length', (s) => String(s).length, 's -> s', (s) => s),
+      ),
+  },
+  'collect-tomap-merge': {
+    title: 'collect(toMap) con función de merge',
+    run: () =>
+      SimStream.of('Ana', 'Luis', 'Bea', 'Marta').collect(
+        Collectors.toMap('String::length', (s) => String(s).length, 's -> s', (s) => s, {
+          code: '(a, b) -> a + "-" + b',
+          fn: (a, b) => `${a}-${b}`,
+        }),
+      ),
   },
 
   // ---------- Portada y lecciones ----------

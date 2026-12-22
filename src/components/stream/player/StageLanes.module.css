@@ -212,3 +212,66 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+
+.token_thrown {
+  border-color: var(--danger);
+  border-style: dashed;
+  background: rgb(255 123 123 / 0.1);
+}
+
+/* Carril de collect: el contenido del mapa, una entrada por línea. */
+.mapEntries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.85rem;
+}
+
+.mapEntry {
+  padding: 0.1rem var(--space-2);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+/* La entrada que acaba de cambiar: borde de acento más grueso y negrita (no solo color). */
+.mapEntryActive {
+  border-color: var(--accent);
+  border-left-width: 6px;
+  font-weight: 700;
+  background: rgb(245 165 36 / 0.12);
+  animation: enter var(--anim) ease-out both;
+}
+
+.mapKey {
+  color: var(--accent);
+}
+
+.exception {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: var(--space-2);
+  border: 2px dashed var(--danger);
+  border-radius: var(--radius-sm);
+  background: rgb(255 123 123 / 0.1);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  animation: enter var(--anim) ease-out both;
+}
+
+.exception strong {
+  color: var(--danger);
+}
+
+.exceptionMessage {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-size: 0.8rem;
+}

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { SimStream } from '@/engine/stream/simulation/stream';
 import { snapshotAt } from './snapshot';
 import { toJavaLines, stageOfEvent } from './javaCode';
-import { describeEvent } from './describe';
+import { collectorFormula, describeEvent } from './describe';
+import { Collectors } from '@/engine/stream/collectors/collectors';
 import type { Value } from '@/engine/stream/simulation/types';
 
 const trace = SimStream.of(1, 2, 3, 4)
@@ -142,5 +143,74 @@ describe('describeEvent con reduce', () => {
   it('stream vacío sin identidad termina en Optional.empty', () => {
     const t = SimStream.empty().reduceOptional('Integer::sum', sum);
     expect(describeEvent(t.events.at(-1)!, t.definition)).toBe('Fin. reduce(Integer::sum) devuelve Optional.empty.');
+  });
+});
+
+describe('collect en la presentación', () => {
+  const length = (v: Value) => String(v).length;
+  const grouping = () => SimStream.of('Ana', 'Luis', 'Bea').collect(Collectors.groupingBy('String::length', length));
+
+  it('declara el tipo del Map o del String según el Collector', () => {
+    expect(toJavaLines(grouping())[0]!.text).toBe('Map<Integer, List<String>> result = Stream.of("Ana", "Luis", "Bea")');
+    expect(toJavaLines(grouping()).at(-1)!.text).toBe('        .collect(Collectors.groupingBy(String::length));');
+    const counting = SimStream.of('Ana').collect(Collectors.groupingBy('String::length', length, 'counting'));
+    expect(toJavaLines(counting)[0]!.text).toMatch(/^Map<Integer, Long> result = /);
+    const parts = SimStream.of(1).collect(Collectors.partitioningBy('n -> n > 4', (n) => (n as number) > 4));
+    expect(toJavaLines(parts)[0]!.text).toMatch(/^Map<Boolean, List<Integer>> result = /);
+    expect(toJavaLines(SimStream.of('a').collect(Collectors.joining()))[0]!.text).toMatch(/^String result = /);
+    const toMap = SimStream.of('Ana').collect(Collectors.toMap('s -> s', (s) => s, 'String::length', length));
+    expect(toJavaLines(toMap)[0]!.text).toMatch(/^Map<String, Integer> result = /);
+  });
+
+  it('un resultType conocido manda sobre lo deducido de la traza', () => {
+    const empty = SimStream.empty('String').collect(Collectors.toMap('s -> s', (s) => s, 'String::length', length));
+    expect(toJavaLines(empty, 'String', 'Map<String, Integer>')[0]!.text).toBe(
+      'Map<String, Integer> result = Stream.<String>empty()',
+    );
+  });
+
+  it('el snapshot sigue el contenedor paso a paso', () => {
+    const t = grouping();
+    expect(snapshotAt(t, 1).collector).toBeNull(); // begin: aún no existe
+    expect(snapshotAt(t, 2).collector).toEqual({ kind: 'map', entries: [] }); // supplier
+    expect(snapshotAt(t, 4).collector).toEqual({ kind: 'map', entries: [{ key: 3, value: ['Ana'] }] });
+    expect(snapshotAt(t, 4).token).toMatchObject({ status: 'collected', item: { value: 'Ana' } });
+    expect(snapshotAt(t, t.events.length).collector).toEqual({
+      kind: 'map',
+      entries: [
+        { key: 3, value: ['Ana', 'Bea'] },
+        { key: 4, value: ['Luis'] },
+      ],
+    });
+  });
+
+  it('narra el accumulator, la fórmula y el resultado como lo imprime Java', () => {
+    const t = grouping();
+    const texts = t.events.map((e) => describeEvent(e, t.definition));
+    expect(texts[1]).toMatch(/supplier.*HashMap vacío/);
+    expect(texts[3]).toBe(
+      'El clasificador String::length da 3 para "Ana". Ese grupo no existía: se crea con una lista nueva y "Ana" entra en ella.',
+    );
+    expect(texts.at(-1)).toBe('Fin. collect devuelve {3=[Ana, Bea], 4=[Luis]}.');
+    const collector = t.definition.terminal.kind === 'collect' ? t.definition.terminal.collector : null;
+    expect(collectorFormula(t.events[3]!, collector!)).toBe('String::length → 3 (grupo nuevo)');
+    expect(collectorFormula(t.events[7]!, collector!)).toBe('String::length → 3');
+  });
+
+  it('una excepción termina la traza: el snapshot la muestra y la fuente queda sin leer', () => {
+    const t = SimStream.of('Ana', 'Bea', 'Luis').collect(Collectors.toMap('String::length', length, 's -> s', (s) => s));
+    const last = snapshotAt(t, t.events.length);
+    expect(last.finished).toBe(true);
+    expect(last.exception).toMatch(/^java\.lang\.IllegalStateException: Duplicate key 3/);
+    expect(last.token).toMatchObject({ status: 'thrown', item: { value: 'Bea' } });
+    expect(last.pending.map((i) => i.value)).toEqual(['Luis']);
+    expect(describeEvent(t.events.at(-1)!, t.definition)).toMatch(/toMap no tiene función de merge.*IllegalStateException/);
+  });
+
+  it('joining narra el finisher con prefijo y sufijo', () => {
+    const t = SimStream.of('Ana').collect(Collectors.joining(', ', '[', ']'));
+    const finish = t.events.find((e) => e.type === 'collector-finish')!;
+    expect(describeEvent(finish, t.definition)).toMatch(/prefijo y el sufijo: "\[Ana\]"/);
+    expect(describeEvent(t.events.at(-1)!, t.definition)).toBe('Fin. collect devuelve "[Ana]".');
   });
 });

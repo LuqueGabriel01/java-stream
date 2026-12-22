@@ -56,10 +56,15 @@ src/
       index.ts                  API pública del motor: el resto de la web importa de '@/engine/stream'
       simulation/               Cómo se ejecuta un stream
         types.ts                  Modelo: operaciones, TraceEvent, Trace, Reduction
-        stream.ts                 SimStream: API fluida (filter, map, flatMap, peek, sorted, limit, toList, forEach, reduce)
+        stream.ts                 SimStream: API fluida (filter, map, flatMap, peek, sorted, limit, toList, forEach, reduce, collect)
         tests/                    … y flatMap (orden, vacío, cortocircuito de Java 10+)
         simulate.ts               Cadena de Sinks → traza de eventos (aquí vive la fidelidad a Java)
-        tests/                    basics, stateful (sorted/limit), consumers (peek/forEach), reduce + testUtils
+        collectSink.ts            Sink de collect(Collector): groupingBy, partitioningBy, joining, toMap
+        tests/                    basics, stateful (sorted/limit), consumers (peek/forEach), reduce, collect + testUtils
+      collectors/               Collectors simulados
+        collectors.ts             Collectors.groupingBy/partitioningBy/joining/toMap + toString de Java
+        javaHashMap.ts            Orden de iteración EXACTO de java.util.HashMap (hashCode, resize, cabeza/cola)
+        collectors.jvm.test.ts    Diferencial vs la JVM: cientos de conjuntos de claves
       presentation/             Qué se muestra de una traza
         snapshot.ts               Estado visual en el paso N
         javaCode.ts               Código Java mostrado y línea a resaltar (acepta el tipo de elemento real)
@@ -105,6 +110,8 @@ scripts/                        check-spacing.mjs (postbuild), verify-java.mjs (
 | Quiero tocar… | Dónde |
 |---|---|
 | Cómo se comporta una operación de stream | `engine/stream/simulation/simulate.ts` (+ `tests/`) |
+| Un Collector (groupingBy, toMap…) | `engine/stream/collectors/collectors.ts` + `simulation/collectSink.ts` |
+| Página con apartados (como `collect`) | `sections` en `data/operations.ts` (cada apartado lleva su visor) |
 | Añadir una operación a la API `SimStream` | `engine/stream/simulation/stream.ts` y `types.ts` |
 | Lo que se ve en cada paso del visor | `engine/stream/presentation/snapshot.ts` + `components/stream/player/StageLanes.tsx` |
 | Código Java / narración del visor | `engine/stream/presentation/javaCode.ts`, `describe.ts` + `components/stream/player/CodePanel.tsx` |
@@ -197,6 +204,18 @@ El motor replica el modelo de `java.util.stream` (AbstractPipeline / Sink):
     fue llamado (hay cortocircuito aguas abajo), comprueba la cancelación antes de cada elemento interno y corta
     (`cancel` en su etapa); si no, entrega todo. En Java 8/9 no cortaba: no simular ese comportamiento.
     Los elementos nuevos reciben ids únicos (`newId`).
+12. **`collect(Collector)`** (ReduceOps.makeRef(collector)): `begin()` llama al supplier (`collector-init`), cada
+    elemento al accumulator (`collector-accept`, con el estado del contenedor) y, si hay finisher visible
+    (`joining`: StringJoiner → String, añade prefijo/sufijo aunque esté vacío), `collector-finish`. Contenedores
+    del JDK 17: `groupingBy` = HashMap + `computeIfAbsent`; `partitioningBy` = Partition con `false` y `true`
+    siempre (en ese orden); `joining` solo con `Stream<String>`; `toMap` = HashMap + `putIfAbsent` (clave repetida →
+    `IllegalStateException: Duplicate key K (attempted merging values A and B)`) o `merge` si hay función de merge.
+13. **Orden de `HashMap`** (`collectors/javaHashMap.ts`): `hashCode` de Integer/String/Boolean, spread
+    `h ^ (h >>> 16)`, tabla de 16 que se duplica al pasar del 75 %. `putIfAbsent` inserta al FINAL de la cubeta y
+    redimensiona después; `computeIfAbsent` y `merge` insertan al PRINCIPIO y redimensionan en la llamada siguiente.
+    Por eso `Stream.of(1, 17)` da `{17=[17], 1=[1]}` con groupingBy y `{1=1, 17=17}` con toMap. Treeify no se simula.
+14. **Excepciones de Java**: el sink emite `throw` y lanza `StreamAborted`; la traza acaba ahí (sin `end`),
+    con `trace.exception` = lo que imprime `System.out.println(e)`. Lo pendiente en la fuente ya no se lee.
 
 Si se añade una operación, documentar aquí su equivalente en el JDK y testear el orden exacto de eventos.
 **Y validarla contra la JVM**: añadir una pieza en `engine/stream/playground/blocks.ts` (entra en las
@@ -249,6 +268,10 @@ de antemano, `all` son los estados de todos los pasos (ver `PipelinePlayer`: `al
   - [x] BinaryOperator (+ reduce con/sin identidad en el motor, asociatividad, identidad neutra)
   - [x] Comparator (+ comparing/thenComparing/reversed, sorted con Comparator, desbordamiento de a - b)
 - [x] **flatMap**: motor (Java 10+), página en Operaciones y piezas del taller
+- [x] **collect + Collectors** (groupingBy con toList/counting, partitioningBy, joining, toMap con/sin merge):
+  motor, orden real de HashMap, excepción de clave repetida, página `/operaciones/collect/` con un visor por
+  Collector y piezas del taller. Validado contra la JVM. Las piezas del taller declaran `resultType` (lo usa el
+  código Java cuando la traza no basta para deducir el tipo, p. ej. un stream que se queda vacío).
 - [x] **Fase 4:** Sección Operaciones: una página por operación (filter, map, peek, sorted, limit, toList,
   forEach, reduce) con el visor y varios ejemplos; consola en el visor para peek/forEach.
   Para añadir una operación: ejemplo(s) en `data/streamExamples.ts`, entrada en `data/operations.ts` y test en

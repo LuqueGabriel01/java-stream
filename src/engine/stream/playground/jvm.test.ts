@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { hasJava, requireJava, runCases } from '@/engine/testing/jvm';
 import { mismatches, streamCase } from '@/engine/testing/streamCases';
 import { intermediateBlocks, sources, terminalBlocks } from './blocks';
-import { addBlock, availability, draftKey, elementTypeAtEnd, run, type Draft } from './compose';
+import { addBlock, availability, draftKey, elementTypeAtEnd, resultTypeAtEnd, run, type Draft } from './compose';
 
 /** Todos los borradores ejecutables con hasta `depth` piezas intermedias. */
 function allDrafts(depth: number): Draft[] {
@@ -41,6 +41,12 @@ const TRICKY: readonly (readonly [string, ...string[]])[] = [
   ['names', 'flatmap-letters', 'peek', 'limit-3', 'to-list'],
   ['names', 'map-length', 'flatmap-dup', 'limit-3', 'reduce-sum'],
   ['names', 'filter-starts-m', 'flatmap-letters', 'sorted', 'to-list'],
+  // collect: la excepción de toMap corta la fuente (peek deja de imprimir) y limit corta antes del Collector.
+  ['names', 'peek', 'flatmap-letters', 'peek', 'collect-tomap'],
+  ['names', 'flatmap-letters', 'limit-3', 'peek', 'collect-tomap'],
+  ['names', 'peek', 'sorted', 'limit-3', 'collect-joining'],
+  ['numbers', 'flatmap-dup', 'peek', 'limit-3', 'collect-tomap-merge'],
+  ['numbers', 'peek', 'sorted-reverse', 'limit-3', 'collect-grouping-mod3'],
 ];
 
 it.runIf(requireJava)('en CI hay JDK disponible', () => {
@@ -53,7 +59,7 @@ describe.skipIf(!hasJava)('el simulador coincide con la JVM real', () => {
     const drafts = [...allDrafts(2), ...tricky];
     expect(drafts.length).toBeGreaterThan(400); // que de verdad se prueban muchas
 
-    const cases = drafts.map((d) => streamCase(draftKey(d), run(d), elementTypeAtEnd(d)));
+    const cases = drafts.map((d) => streamCase(draftKey(d), run(d), elementTypeAtEnd(d), resultTypeAtEnd(d)));
 
     const jvm = runCases('PlaygroundJvm', cases, ['java.util.*', 'java.util.stream.*']);
     expect(jvm.compileErrors, 'el código Java generado debe compilar').toBe('');

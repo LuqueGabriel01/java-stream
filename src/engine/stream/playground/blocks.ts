@@ -7,6 +7,7 @@
  * TS puro: sin React ni DOM.
  */
 import { SimStream } from '@/engine/stream/simulation/stream';
+import { Collectors } from '@/engine/stream/collectors/collectors';
 import { integerCompare, javaStringCompare } from '@/engine/functional/comparator/comparator';
 import type { Trace, Value } from '@/engine/stream/simulation/types';
 
@@ -233,6 +234,66 @@ export const terminalBlocks: readonly TerminalBlock[] = [
     accepts: 'Integer',
     resultType: () => 'Optional<Integer>',
     run: (s) => s.reduceOptional('Integer::max', (a, b) => Math.max(num(a), num(b))),
+  },
+  {
+    kind: 'terminal',
+    id: 'collect-joining',
+    code: 'collect(Collectors.joining(", "))',
+    hint: 'Une los textos en un solo String, separados por comas.',
+    accepts: 'String',
+    resultType: () => 'String',
+    run: (s) => s.collect(Collectors.joining(', ')),
+  },
+  {
+    kind: 'terminal',
+    id: 'collect-grouping-length',
+    code: 'collect(Collectors.groupingBy(String::length))',
+    hint: 'Agrupa los textos por longitud en un Map.',
+    accepts: 'String',
+    resultType: () => 'Map<Integer, List<String>>',
+    run: (s) => s.collect(Collectors.groupingBy('String::length', (v) => str(v).length)),
+  },
+  {
+    kind: 'terminal',
+    id: 'collect-grouping-mod3',
+    code: 'collect(Collectors.groupingBy(n -> n % 3))',
+    hint: 'Agrupa los números por su resto al dividir entre 3.',
+    accepts: 'Integer',
+    resultType: () => 'Map<Integer, List<Integer>>',
+    run: (s) => s.collect(Collectors.groupingBy('n -> n % 3', (n) => num(n) % 3)),
+  },
+  {
+    kind: 'terminal',
+    id: 'collect-partitioning',
+    code: 'collect(Collectors.partitioningBy(n -> n > 4))',
+    hint: 'Separa los números en dos listas: mayores que 4 (true) y el resto (false).',
+    accepts: 'Integer',
+    resultType: () => 'Map<Boolean, List<Integer>>',
+    run: (s) => s.collect(Collectors.partitioningBy('n -> n > 4', (n) => num(n) > 4)),
+  },
+  {
+    kind: 'terminal',
+    id: 'collect-tomap',
+    code: 'collect(Collectors.toMap(s -> s, String::length))',
+    hint: 'Map de cada texto a su longitud. ¡Una clave repetida lanza una excepción!',
+    accepts: 'String',
+    resultType: () => 'Map<String, Integer>',
+    run: (s) => s.collect(Collectors.toMap('s -> s', (v) => v, 'String::length', (v) => str(v).length)),
+  },
+  {
+    kind: 'terminal',
+    id: 'collect-tomap-merge',
+    code: 'collect(Collectors.toMap(n -> n % 3, n -> n, Integer::sum))',
+    hint: 'Map del resto entre 3 a la suma de los números con ese resto (merge con Integer::sum).',
+    accepts: 'Integer',
+    resultType: () => 'Map<Integer, Integer>',
+    run: (s) =>
+      s.collect(
+        Collectors.toMap('n -> n % 3', (n) => num(n) % 3, 'n -> n', (n) => n, {
+          code: 'Integer::sum',
+          fn: (a, b) => num(a) + num(b),
+        }),
+      ),
   },
 ];
 

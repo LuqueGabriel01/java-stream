@@ -1,4 +1,15 @@
-import type { IntermediateOp, Item, PipelineDefinition, Reduction, TerminalOp, Trace, TraceEvent, Value } from './types';
+import { createCollectSink, StreamAborted } from './collectSink';
+import type {
+  CollectorState,
+  IntermediateOp,
+  Item,
+  PipelineDefinition,
+  Reduction,
+  TerminalOp,
+  Trace,
+  TraceEvent,
+  Value,
+} from './types';
 
 /**
  * Réplica simplificada del modelo interno de `java.util.stream`.
@@ -11,14 +22,14 @@ import type { IntermediateOp, Item, PipelineDefinition, Reduction, TerminalOp, T
  *  - operaciones con estado (`sorted`) que acumulan hasta `end()`;
  *  - cortocircuito (`limit`) vía `cancellationRequested()`.
  */
-interface Sink {
+export interface Sink {
   begin(): void;
   accept(item: Item): void;
   end(): void;
   cancellationRequested(): boolean;
 }
 
-type Emit = (event: TraceEvent) => void;
+export type Emit = (event: TraceEvent) => void;
 
 /** Orden natural de Java (`Comparable`): números por valor, cadenas como `String.compareTo`. */
 export function naturalOrder(a: Value, b: Value): number {
@@ -30,9 +41,10 @@ export function naturalOrder(a: Value, b: Value): number {
   return 0;
 }
 
-/** El sink terminal además expone el resultado de la reducción (si la hay). */
-interface TerminalSink extends Sink {
+/** El sink terminal además expone el resultado de la reducción o del Collector (si lo hay). */
+export interface TerminalSink extends Sink {
   reduction(): Reduction | null;
+  collection?(): CollectorState | null;
 }
 
 function createTerminalSink(terminal: TerminalOp, stage: number, emit: Emit, collected: Item[]): TerminalSink {
@@ -108,6 +120,9 @@ function createTerminalSink(terminal: TerminalOp, stage: number, emit: Emit, col
         reduction: () => ({ kind: 'optional', value: empty ? null : state }),
       };
     }
+
+    case 'collect':
+      return createCollectSink(terminal.collector, stage, emit);
   }
 }
 
@@ -257,22 +272,29 @@ export function simulate(definition: PipelineDefinition): Trace {
   const shortCircuit = ops.some((op) => op.kind === 'limit');
 
   emit({ type: 'begin' });
-  sink.begin();
-  for (let i = 0; i < source.length; i++) {
-    if (shortCircuit && sink.cancellationRequested()) {
-      emit({ type: 'cancel', stage: -1 });
-      break;
+  try {
+    sink.begin();
+    for (let i = 0; i < source.length; i++) {
+      if (shortCircuit && sink.cancellationRequested()) {
+        emit({ type: 'cancel', stage: -1 });
+        break;
+      }
+      const item: Item = { id: i, value: source[i]! };
+      emit({ type: 'pull', stage: -1, item });
+      sink.accept(item);
     }
-    const item: Item = { id: i, value: source[i]! };
-    emit({ type: 'pull', stage: -1, item });
-    sink.accept(item);
+    sink.end();
+  } catch (e) {
+    // Una excepción de Java interrumpe el stream: la traza acaba en el evento `throw`, sin `end`.
+    if (!(e instanceof StreamAborted)) throw e;
+    return { definition, events, result: [], reduction: null, collection: null, exception: e.message };
   }
-  sink.end();
 
   const result = collected.map((it) => it.value);
   const reduction = terminalSink.reduction();
-  emit({ type: 'end', result, reduction });
-  return { definition, events, result, reduction };
+  const collection = terminalSink.collection?.() ?? null;
+  emit({ type: 'end', result, reduction, collection });
+  return { definition, events, result, reduction, collection, exception: null };
 }
 
 /** Lo que habría impreso System.out.println, en orden, hasta el evento `upTo` (excluido). */

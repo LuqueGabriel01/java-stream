@@ -41,10 +41,13 @@ export function runCases(className: string, cases: readonly JvmCase[], imports: 
 
     const outputs: string[][] = cases.map(() => []);
     let current = -1;
-    for (const line of java.stdout.replace(/\r/g, '').split('\n')) {
+    const lines = java.stdout.replace(/\r/g, '').split('\n');
+    if (lines.at(-1) === '') lines.pop(); // el salto de línea final
+    // Las líneas vacías cuentan: p. ej. joining sobre un stream vacío imprime "".
+    for (const line of lines) {
       const m = /^##(\d+)$/.exec(line);
       if (m) current = Number(m[1]);
-      else if (current >= 0 && line !== '') outputs[current]!.push(line);
+      else if (current >= 0) outputs[current]!.push(line);
     }
     return { compileErrors: '', runErrors: java.status === 0 ? '' : java.stderr, outputs };
   } finally {
