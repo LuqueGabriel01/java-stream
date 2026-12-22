@@ -23,14 +23,16 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm test
-      # Compila con javac el código Java de la lección de lambdas: lo que la web
-      # dice que compila (o no) tiene que coincidir con el compilador real.
+      # Java antes de los tests: jvm.test.ts compara el simulador con la JVM real
+      # (en CI falla si no hay Java, en vez de saltarse).
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
+      - run: npm ci
+      - run: npm test
+      # Compila con javac el código Java de la lección de lambdas: lo que la web
+      # dice que compila (o no) tiene que coincidir con el compilador real.
       - run: npm run verify:java
 
   build:

@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import StreamPlayground from '@/components/stream/playground/StreamPlayground';
+import '@/styles/lesson.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<BaseLayout
+  title="Construye tu stream · Java Stream Explorer"
+  description="Encadena operaciones intermedias y una terminal y mira cómo se ejecuta tu pipeline paso a paso."
+>
+  <article class="lesson">
+    <header class="intro">
+      <p class="eyebrow">Taller</p>
+      <h1>Construye tu stream</h1>
+      <p class="lead">
+        Elige una fuente, encadena operaciones intermedias y termina con una operación terminal. Cada pieza ya lleva su
+        lambda escrita. Las reglas son las de Java: los tipos tienen que encajar y, después de la terminal, no se puede
+        añadir nada más.
+      </p>
+    </header>
+
+    <section aria-label="Taller">
+      <StreamPlayground client:visible />
+    </section>
+
+    <section aria-labelledby="ideas">
+      <h2 id="ideas">Ideas para probar</h2>
+      <ul class="points">
+        <li>
+          <code>sorted()</code> antes y después de <code>limit(3)</code>: con <code>sorted</code> delante se lee toda la
+          fuente; con <code>limit</code> delante, solo 3 elementos.
+        </li>
+        <li>
+          <code>peek</code> + <code>limit(3)</code>: la consola demuestra que los elementos que no llegan a leerse nunca
+          pasan por <code>peek</code>.
+        </li>
+        <li>
+          Con nombres, <code>map(String::length)</code> convierte el stream en <code>Stream&lt;Integer&gt;</code>: fíjate
+          en qué piezas se activan después y prueba <code>reduce(0, Integer::sum)</code>.
+        </li>
+        <li>
+          Haz que no llegue nada al final y termina con <code>reduce(Integer::max)</code>. Por ejemplo, con nombres:{' '}
+          <code>map(String::length)</code>, <code>filter(n -&gt; n &gt; 4)</code> y <code>filter(n -&gt; n % 2 == 0)</code>.
+          El resultado es <code>Optional.empty</code>.
+        </li>
+      </ul>
+      <p>
+        Las 370 combinaciones posibles con hasta dos piezas intermedias se compilan y ejecutan en la JVM real, y su
+        resultado se compara con el de este simulador cada vez que se publica la web. Si te pierdes con alguna operación,
+        repasa su página en <a href={`${base}operaciones/`}>Operaciones</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

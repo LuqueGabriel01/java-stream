@@ -1,5 +1,5 @@
 import { useId, useMemo, type KeyboardEvent } from 'react';
-import { describeEvent, snapshotAt, stageOfEvent, toJavaLines, type Snapshot } from '@/engine/stream';
+import { describeEvent, snapshotAt, stageOfEvent, toJavaLines, type Snapshot, type Trace } from '@/engine/stream';
 import { examples, type ExampleId } from '@/data/streamExamples';
 import { Stable } from '@/components/common/Stable';
 import { CodePanel } from './CodePanel';
@@ -7,19 +7,31 @@ import { StageLanes } from './StageLanes';
 import { SPEEDS, usePlayer } from './usePlayer';
 import styles from './PipelinePlayer.module.css';
 
-interface Props {
-  exampleId: ExampleId;
-}
-
 /**
- * Visor paso a paso de un pipeline.
- * Toda la simulación ocurre en el motor (`src/engine`); aquí solo se pinta.
+ * Visor de uno de los ejemplos predefinidos (data/streamExamples.ts).
+ * Es la isla que usan las páginas: solo recibe un id serializable.
  */
-export default function PipelinePlayer({ exampleId }: Props) {
+export default function PipelinePlayer({ exampleId }: { exampleId: ExampleId }) {
   const example = examples[exampleId];
   // La traza se calcula una sola vez: reproducir = moverse por esta lista.
   const trace = useMemo(() => example.run(), [example]);
-  const lines = useMemo(() => toJavaLines(trace), [trace]);
+  return <PipelineView trace={trace} title={example.title} />;
+}
+
+interface ViewProps {
+  trace: Trace;
+  /** Nombre del pipeline para el lector de pantalla. */
+  title: string;
+  /** Tipo de los elementos al llegar a la terminal, si se conoce (para el código Java). */
+  elementType?: string | undefined;
+}
+
+/**
+ * Visor paso a paso de una traza ya calculada.
+ * Toda la simulación ocurre en el motor (`src/engine`); aquí solo se pinta.
+ */
+export function PipelineView({ trace, title, elementType }: ViewProps) {
+  const lines = useMemo(() => toJavaLines(trace, elementType), [trace, elementType]);
   const player = usePlayer(trace.events.length);
   // Estado en cada paso: las zonas <Stable> reservan el alto del mayor para que los botones no se muevan.
   const allSnapshots = useMemo(
@@ -52,7 +64,7 @@ export default function PipelinePlayer({ exampleId }: Props) {
   }
 
   return (
-    <section className={styles.player} aria-label={`Visor del pipeline ${example.title}`} onKeyDown={onKeyDown}>
+    <section className={styles.player} aria-label={`Visor del pipeline ${title}`} onKeyDown={onKeyDown}>
       <div className={styles.top}>
         <CodePanel lines={lines} activeStage={activeStage} />
         <div className={styles.narration}>

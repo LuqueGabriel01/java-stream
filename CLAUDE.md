@@ -26,6 +26,7 @@ npm run test:watch
 npm run build      # astro check (tipos) + astro build → dist/ + postbuild (check-spacing)
 npm run preview    # sirve dist/
 npm run verify:java  # compila con javac (JDK 17+) el código Java de la lección de lambdas
+# npm test incluye jvm.test.ts: si hay JDK, compara el simulador con la JVM real (en CI es obligatorio)
 ```
 
 Antes de dar algo por terminado: `npm test`, `npm run build` y, si tocas `src/engine/lambda/`,
@@ -60,8 +61,12 @@ src/
         tests/                    basics, stateful (sorted/limit), consumers (peek/forEach), reduce + testUtils
       presentation/             Qué se muestra de una traza
         snapshot.ts               Estado visual en el paso N
-        javaCode.ts               Código Java mostrado y línea a resaltar
+        javaCode.ts               Código Java mostrado y línea a resaltar (acepta el tipo de elemento real)
         describe.ts               Narración en español de cada evento
+      playground/               Taller "Construye tu stream"
+        blocks.ts                 Catálogo de fuentes y piezas (lambda en Java + simulación + tipos)
+        compose.ts                Reglas: terminal al final, tipos que encajan, máx. intermedias; run()
+        jvm.test.ts               Diferencial: las 370 combinaciones (≤ 2 intermedias) vs la JVM real
     functional/
       supplier/                 supplier.ts (+ optionalFallback.ts: orElse vs orElseGet)
       consumer/  predicate/  function/  binaryOperator/       <interfaz>.ts + <interfaz>.test.ts
@@ -76,8 +81,10 @@ src/
     common/                     InlineCode.tsx (islas), RichText.astro (páginas), LessonPager.astro,
                                 Stable.tsx (zona de tamaño fijo: reserva el alto del estado más grande)
     stream/
-      player/                   PipelinePlayer.tsx (visor) y sus piezas: CodePanel, StageLanes, usePlayer
+      player/                   PipelinePlayer.tsx: isla por exampleId + PipelineView (visor de una traza);
+                                piezas: CodePanel, StageLanes, usePlayer
       examples/                 PipelineExamples.tsx (visor con selector de ejemplos)
+      playground/               StreamPlayground.tsx (taller; usa PipelineView) → pages/construye.astro
     functional/
       shared/                   FunctionalMachine (entra → caja → sale) + shared.module.css
       supplier/                 SupplierPlayground + OptionalFallbackDemo
@@ -98,6 +105,8 @@ scripts/                        check-spacing.mjs (postbuild), verify-java.mjs (
 | Código Java / narración del visor | `engine/stream/presentation/javaCode.ts`, `describe.ts` + `components/stream/player/CodePanel.tsx` |
 | Controles del visor (play, velocidad, consola) | `components/stream/player/PipelinePlayer.tsx`, `usePlayer.ts` |
 | Un ejemplo del visor | `data/streamExamples.ts` (+ `.test.ts`) |
+| Una pieza o fuente del taller "Construye" | `engine/stream/playground/blocks.ts` (jvm.test.ts la valida sola) |
+| Reglas del taller (terminal, tipos) | `engine/stream/playground/compose.ts` + `components/stream/playground/` |
 | Página de una operación (filter, map…) | `data/operations.ts` → `pages/operaciones/[slug].astro` |
 | Lección de una interfaz funcional | `engine/functional/<interfaz>/`, `components/functional/<interfaz>/`, `pages/interfaces-funcionales/<slug>.astro` |
 | Máquina entra → caja → sale | `components/functional/shared/FunctionalMachine.tsx` |
@@ -228,5 +237,7 @@ de antemano, `all` son los estados de todos los pasos (ver `PipelinePlayer`: `al
   forEach, reduce) con el visor y varios ejemplos; consola en el visor para peek/forEach.
   Para añadir una operación: ejemplo(s) en `data/streamExamples.ts`, entrada en `data/operations.ts` y test en
   `data/streamExamples.test.ts`.
-- [ ] **Fase 5:** Playground para encadenar operaciones predefinidas.
+- [x] **Fase 5:** Taller "Construye tu stream" (`/construye/`): fuente + piezas intermedias + terminal; tras la
+  terminal se desactiva todo; tipos como en Java. Validado contra la JVM real (370 combinaciones).
+  Al añadir una pieza: debe funcionar con `SimStream` y su `code` debe ser Java válido — `jvm.test.ts` lo exige.
 - [ ] Ajustar estilo a las imágenes de `referencias/` (aún no aportadas). Inspiración: protocol-explorer-alpha.vercel.app (no copiar).

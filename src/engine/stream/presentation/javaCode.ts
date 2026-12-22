@@ -10,12 +10,28 @@ function javaType(value: Value | undefined): string {
   return typeof value === 'string' ? 'String' : 'Integer';
 }
 
-/** Genera el código Java del pipeline, una línea por etapa. */
-export function toJavaLines(trace: Trace): CodeLine[] {
-  const { definition, result } = trace;
-  const sample = result[0] ?? definition.source[0];
+/**
+ * Tipo de los elementos al llegar a la terminal, deducido de la traza: el de algún elemento que
+ * llegó a ella o, si no llegó ninguno, el de la fuente. Puede fallar si un `map` cambia el tipo y
+ * no pasa ningún elemento: en ese caso quien construye el pipeline debe pasar `elementType`.
+ */
+function inferElementType(trace: Trace): string {
+  const terminalStage = trace.definition.ops.length;
+  for (const e of trace.events) {
+    if ((e.type === 'collect' || e.type === 'consume' || e.type === 'accumulate' || e.type === 'reduce-first') && e.stage === terminalStage) {
+      return javaType(e.item.value);
+    }
+  }
+  return javaType(trace.definition.source[0]);
+}
+
+/**
+ * Genera el código Java del pipeline, una línea por etapa.
+ * `elementType`: tipo de los elementos al llegar a la terminal, si se conoce (p. ej. en el playground).
+ */
+export function toJavaLines(trace: Trace, elementType: string = inferElementType(trace)): CodeLine[] {
+  const { definition } = trace;
   // El tipo de la variable depende de la operación terminal.
-  const elementType = javaType(definition.terminal.kind.startsWith('reduce') ? definition.source[0] : sample);
   const declaration: Record<typeof definition.terminal.kind, string | null> = {
     toList: `List<${elementType}> result = `,
     forEach: null, // void: no hay variable donde guardar el resultado
