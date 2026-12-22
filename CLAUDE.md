@@ -66,7 +66,7 @@ src/
       playground/               Taller "Construye tu stream"
         blocks.ts                 Catálogo de fuentes y piezas (lambda en Java + simulación + tipos)
         compose.ts                Reglas: terminal al final, tipos que encajan, máx. intermedias; run()
-        jvm.test.ts               Diferencial: las 370 combinaciones (≤ 2 intermedias) vs la JVM real
+        jvm.test.ts               Diferencial vs la JVM real: todas las combinaciones (≤ 2 intermedias) + TRICKY
     functional/
       supplier/                 supplier.ts (+ optionalFallback.ts: orElse vs orElseGet)
       consumer/  predicate/  function/  binaryOperator/       <interfaz>.ts + <interfaz>.test.ts
@@ -77,6 +77,8 @@ src/
       capture.ts                  Variables capturadas (effectively final)
       methodRefs.ts               Referencias a método
   data/                         Contenido: catálogos de lecciones, operaciones y ejemplos del visor
+                                (streamExamples.jvm.test.ts: los ejemplos se ejecutan en la JVM)
+  engine/testing/               Solo tests: runCases (compila y ejecuta Java), streamCase (traza → caso Java)
   components/
     common/                     InlineCode.tsx (islas), RichText.astro (páginas), LessonPager.astro,
                                 Stable.tsx (zona de tamaño fijo: reserva el alto del estado más grande)
@@ -187,8 +189,17 @@ El motor replica el modelo de `java.util.stream` (AbstractPipeline / Sink):
    Resultado en `trace.reduction` (y en el evento `end`); `formatReduction` lo muestra como Java (`Optional[10]`).
 10. Streams vacíos tipados: `SimStream.empty()` → `Stream.<Integer>empty()`. `Stream.of()` sin argumentos
     infiere `Object` en Java y `reduce(Integer::sum)` no compilaría.
+11. **`flatMap`** (ReferencePipeline.flatMap, **Java 10+**, JDK-8075939): cada elemento produce un stream interno
+    (evento `flatMap`) cuyos elementos se entregan uno a uno (`flat-emit`). Si su `cancellationRequested()` ya
+    fue llamado (hay cortocircuito aguas abajo), comprueba la cancelación antes de cada elemento interno y corta
+    (`cancel` en su etapa); si no, entrega todo. En Java 8/9 no cortaba: no simular ese comportamiento.
+    Los elementos nuevos reciben ids únicos (`newId`).
 
 Si se añade una operación, documentar aquí su equivalente en el JDK y testear el orden exacto de eventos.
+**Y validarla contra la JVM**: añadir una pieza en `engine/stream/playground/blocks.ts` (entra en las
+combinaciones de `jvm.test.ts`) y, si importa el orden con cortocircuito, una cadena en `TRICKY`. Los ejemplos
+de `data/streamExamples.ts` también se ejecutan en la JVM (`streamExamples.jvm.test.ts`). Utilidades en
+`engine/testing/` (`runCases`, `streamCase`).
 
 ## Convenciones
 

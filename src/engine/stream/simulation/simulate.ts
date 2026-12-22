@@ -111,7 +111,8 @@ function createTerminalSink(terminal: TerminalOp, stage: number, emit: Emit, col
   }
 }
 
-function createOpSink(op: IntermediateOp, stage: number, downstream: Sink, emit: Emit): Sink {
+/** `newId` da identificadores únicos a los elementos que crea `flatMap` (los de la fuente son 0..n-1). */
+function createOpSink(op: IntermediateOp, stage: number, downstream: Sink, emit: Emit, newId: () => number): Sink {
   switch (op.kind) {
     case 'filter':
       return {
@@ -136,6 +137,34 @@ function createOpSink(op: IntermediateOp, stage: number, downstream: Sink, emit:
         end: () => downstream.end(),
         cancellationRequested: () => downstream.cancellationRequested(),
       };
+
+    case 'flatMap': {
+      // Equivale a ReferencePipeline.flatMap (Java 10+, JDK-8075939). Si alguien ha preguntado ya
+      // por la cancelación (hay un cortocircuito aguas abajo), entrega el stream interno elemento a
+      // elemento comprobando antes de cada uno; si no, lo entrega entero (forEach).
+      let cancellationRequestedCalled = false;
+      return {
+        begin: () => downstream.begin(),
+        accept(item) {
+          const outputs: Item[] = op.mapper(item.value).map((value) => ({ id: newId(), value }));
+          emit({ type: 'flatMap', stage, input: item, outputs });
+          for (let index = 0; index < outputs.length; index++) {
+            if (cancellationRequestedCalled && downstream.cancellationRequested()) {
+              emit({ type: 'cancel', stage });
+              break;
+            }
+            const inner = outputs[index]!;
+            emit({ type: 'flat-emit', stage, item: inner, index, total: outputs.length });
+            downstream.accept(inner);
+          }
+        },
+        end: () => downstream.end(),
+        cancellationRequested() {
+          cancellationRequestedCalled = true;
+          return downstream.cancellationRequested();
+        },
+      };
+    }
 
     case 'peek':
       // Equivale a ReferencePipeline.peek: ejecuta la acción y pasa el MISMO elemento.
@@ -218,8 +247,10 @@ export function simulate(definition: PipelineDefinition): Trace {
   // Se encadenan los sinks de atrás hacia delante, como hace AbstractPipeline.wrapSink.
   const terminalSink = createTerminalSink(definition.terminal, ops.length, emit, collected);
   let sink: Sink = terminalSink;
+  let nextId = source.length;
+  const newId = () => nextId++;
   for (let i = ops.length - 1; i >= 0; i--) {
-    sink = createOpSink(ops[i]!, i, sink, emit);
+    sink = createOpSink(ops[i]!, i, sink, emit, newId);
   }
 
   // Java solo comprueba la cancelación si el pipeline tiene alguna operación de cortocircuito.

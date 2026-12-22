@@ -28,6 +28,8 @@ export type SimConsumer = (v: Value) => string;
 export type IntermediateOp =
   | { readonly kind: 'filter'; readonly code: string; readonly predicate: (v: Value) => boolean }
   | { readonly kind: 'map'; readonly code: string; readonly mapper: (v: Value) => Value }
+  /** `flatMap`: el mapper devuelve los elementos del stream interno (vacío = no sale nada). */
+  | { readonly kind: 'flatMap'; readonly code: string; readonly mapper: (v: Value) => readonly Value[] }
   | { readonly kind: 'peek'; readonly code: string; readonly action: SimConsumer }
   | { readonly kind: 'sorted'; readonly code: string; readonly comparator?: (a: Value, b: Value) => number }
   | { readonly kind: 'limit'; readonly code: string; readonly maxSize: number };
@@ -73,6 +75,16 @@ export type TraceEvent =
   | { readonly type: 'pull'; readonly stage: StageIndex; readonly item: Item }
   | { readonly type: 'filter'; readonly stage: StageIndex; readonly item: Item; readonly passed: boolean }
   | { readonly type: 'map'; readonly stage: StageIndex; readonly input: Item; readonly output: Item }
+  /** `flatMap` convierte el elemento en un stream interno con estos elementos. */
+  | { readonly type: 'flatMap'; readonly stage: StageIndex; readonly input: Item; readonly outputs: readonly Item[] }
+  /** `flatMap` entrega al resto del pipeline el elemento `index` (0-based) de su stream interno. */
+  | {
+      readonly type: 'flat-emit';
+      readonly stage: StageIndex;
+      readonly item: Item;
+      readonly index: number;
+      readonly total: number;
+    }
   /** `peek` ejecuta su Consumer y deja pasar el elemento sin cambiarlo. */
   | { readonly type: 'peek'; readonly stage: StageIndex; readonly item: Item; readonly printed: string }
   /** `sorted` guarda el elemento: no puede emitir nada hasta conocer todos. */

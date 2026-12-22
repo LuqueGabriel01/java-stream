@@ -71,6 +71,28 @@ export const operations: readonly OperationLesson[] = [
     ],
   },
   {
+    slug: 'flat-map',
+    name: 'flatMap',
+    kind: 'intermedia',
+    traits: ['perezosa', 'sin estado'],
+    signature: '<R> Stream<R> flatMap(Function<? super T, ? extends Stream<? extends R>> mapper)',
+    receives: { name: 'Function', slug: 'function' },
+    summary: 'Convierte cada elemento en un stream y los une todos en uno solo.',
+    points: [
+      'A diferencia de `map`, de cada elemento pueden salir cero, uno o varios. La `Function` devuelve un `Stream`, y `flatMap` lo «aplana» dentro del stream principal.',
+      'Uso típico: aplanar colecciones anidadas, como `pedidos.stream().flatMap(p -> p.lineas().stream())`.',
+      'Si el stream interno está vacío, de ese elemento no sale nada: `flatMap` también puede hacer de filtro.',
+      'Sigue siendo elemento a elemento: todo el stream interno de un elemento recorre el pipeline antes de que la fuente entregue el siguiente.',
+      'Desde Java 10, con un `limit` detrás deja de entregar su stream interno en cuanto no hacen falta más elementos. En Java 8 y 9 los entregaba todos.',
+      'Para primitivos existen `flatMapToInt`, `flatMapToLong` y `flatMapToDouble`, y desde Java 16 `mapMulti` como alternativa.',
+    ],
+    variants: [
+      { id: 'flatmap-split', label: 'Aplanar texto', code: 'flatMap(s -> Arrays.stream(s.split(",")))' },
+      { id: 'flatmap-empty', label: 'Cero o varios', code: 'n % 2 == 0 ? Stream.of(n, n * 10) : Stream.empty()' },
+      { id: 'flatmap-limit', label: 'Con limit detrás', code: 'flatMap(…).limit(2)' },
+    ],
+  },
+  {
     slug: 'peek',
     name: 'peek',
     kind: 'intermedia',

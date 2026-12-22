@@ -25,7 +25,15 @@ const STATUS_TEXT: Record<Token['status'], string> = {
   collected: '✓ recogido',
   consumed: '✓ consumido',
   accumulated: '⊕ acumulado',
+  expanded: '→ se convierte en un stream',
+  emitted: '→ sale del flatMap',
 };
+
+function statusText(token: Token): string {
+  if (token.status !== 'expanded') return STATUS_TEXT[token.status];
+  const n = token.count ?? 0;
+  return n === 0 ? '✗ stream vacío: no sale nada' : `→ se convierte en ${n} ${n === 1 ? 'elemento' : 'elementos'}`;
+}
 
 function TokenChip({ token }: { token: Token }) {
   return (
@@ -40,7 +48,7 @@ function TokenChip({ token }: { token: Token }) {
         ) : null}
         {formatValue(token.item.value)}
       </span>
-      <span className={styles.tokenStatus}>{STATUS_TEXT[token.status]}</span>
+      <span className={styles.tokenStatus}>{statusText(token)}</span>
     </div>
   );
 }
@@ -81,19 +89,24 @@ function SourceBody({ s, definition }: { s: Snapshot; definition: PipelineDefini
   );
 }
 
-function OpBody({ s, stage }: { s: Snapshot; stage: StageIndex }) {
+function OpBody({ s, stage, isFlatMap }: { s: Snapshot; stage: StageIndex; isFlatMap: boolean }) {
   const buffer = s.buffers.get(stage);
+  const cut = s.cancelledStages.has(stage);
   return (
     <>
+      {isFlatMap && buffer && buffer.length > 0 && !cut ? (
+        <p className={styles.laneNote}>Por entregar del stream interno:</p>
+      ) : null}
       {buffer ? (
-        <ul className={styles.chips} aria-label="Buffer de sorted">
+        <ul className={styles.chips} aria-label={isFlatMap ? 'Elementos del stream interno por entregar' : 'Buffer de sorted'}>
           {buffer.map((item) => (
-            <li key={item.id} className={styles.chip}>
+            <li key={item.id} className={cut ? `${styles.chip} ${styles.chipUnread}` : styles.chip}>
               {formatValue(item.value)}
             </li>
           ))}
         </ul>
       ) : null}
+      {cut && buffer && buffer.length > 0 ? <p className={styles.laneNote}>Nunca se entregarán (cortocircuito)</p> : null}
       <Slot snapshot={s} stage={stage} />
     </>
   );
@@ -200,8 +213,8 @@ export function StageLanes({ definition, snapshot, allSnapshots }: Props) {
             className={styles.laneBody}
             all={allSnapshots}
             current={snapshot}
-            keyOf={(s) => `${ids(s.buffers.get(i) ?? [])}|${tokenKey(s, i)}`}
-            render={(s) => <OpBody s={s} stage={i} />}
+            keyOf={(s) => `${ids(s.buffers.get(i) ?? [])}|${s.cancelledStages.has(i)}|${tokenKey(s, i)}`}
+            render={(s) => <OpBody s={s} stage={i} isFlatMap={op.kind === 'flatMap'} />}
           />
         </li>
       ))}

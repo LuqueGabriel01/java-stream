@@ -72,6 +72,30 @@ export const examples = {
         .filter('s -> s.length() > 3', isLong)
         .forEach('s -> System.out.println("Hola, " + s)', (s) => `Hola, ${s}`),
   },
+  'flatmap-split': {
+    title: 'flatMap → toList',
+    run: () =>
+      SimStream.of('Ana,Luis', 'Marta', 'Mo,Bea')
+        .flatMap('s -> Arrays.stream(s.split(","))', (s) => String(s).split(','))
+        .toList(),
+  },
+  'flatmap-empty': {
+    title: 'flatMap con streams vacíos → toList',
+    run: () =>
+      SimStream.of(1, 2, 3, 4)
+        .flatMap('n -> n % 2 == 0 ? Stream.of(n, n * 10) : Stream.empty()', (n) =>
+          asNumber(n) % 2 === 0 ? [n, asNumber(n) * 10] : [],
+        )
+        .toList(),
+  },
+  'flatmap-limit': {
+    title: 'flatMap → limit → toList',
+    run: () =>
+      SimStream.of(1, 2, 3)
+        .flatMap('n -> Stream.of(n, n * 10, n * 100)', (n) => [n, asNumber(n) * 10, asNumber(n) * 100])
+        .limit(2)
+        .toList(),
+  },
 
   // ---------- Portada y lecciones ----------
   'filter-map-toList': {

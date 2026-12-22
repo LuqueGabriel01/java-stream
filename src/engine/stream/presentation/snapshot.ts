@@ -10,7 +10,9 @@ export type TokenStatus =
   | 'peeked'
   | 'collected'
   | 'consumed'
-  | 'accumulated';
+  | 'accumulated'
+  | 'expanded'
+  | 'emitted';
 
 export interface Token {
   readonly item: Item;
@@ -18,6 +20,8 @@ export interface Token {
   readonly status: TokenStatus;
   /** Valor anterior cuando `map` lo transforma. */
   readonly previous?: Item;
+  /** Cuántos elementos tiene el stream interno de `flatMap` (status 'expanded'). */
+  readonly count?: number;
 }
 
 /**
@@ -34,8 +38,10 @@ export interface Snapshot {
   readonly pending: readonly Item[];
   /** Si hubo cortocircuito, los `pending` ya nunca se leerán. */
   readonly cancelled: boolean;
+  /** Etapas intermedias que dejaron de emitir por cortocircuito (sorted, flatMap). */
+  readonly cancelledStages: ReadonlySet<StageIndex>;
   readonly token: Token | null;
-  /** Contenido del buffer de cada `sorted`, por etapa. */
+  /** Por etapa: buffer de cada `sorted` o lo que le queda por entregar a cada `flatMap`. */
   readonly buffers: ReadonlyMap<StageIndex, readonly Item[]>;
   readonly collected: readonly Item[];
   /** Acumulador de reduce (null = aún sin valor, o stream vacío sin identidad). */
@@ -52,6 +58,10 @@ function tokenFor(event: TraceEvent): Token | null {
       return { item: event.item, stage: event.stage, status: event.passed ? 'passed' : 'dropped' };
     case 'map':
       return { item: event.output, stage: event.stage, status: 'transformed', previous: event.input };
+    case 'flatMap':
+      return { item: event.input, stage: event.stage, status: 'expanded', count: event.outputs.length };
+    case 'flat-emit':
+      return { item: event.item, stage: event.stage, status: 'emitted' };
     case 'peek':
       return { item: event.item, stage: event.stage, status: 'peeked' };
     case 'consume':
@@ -74,6 +84,7 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
   const buffers = new Map<StageIndex, readonly Item[]>();
   let pulled = 0;
   let cancelled = false;
+  const cancelledStages = new Set<StageIndex>();
   let collected: readonly Item[] = [];
   let accumulator: Value | null = null;
 
@@ -81,9 +92,13 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
     const e = events[i]!;
     if (e.type === 'pull') pulled++;
     else if (e.type === 'cancel' && e.stage === -1) cancelled = true;
+    else if (e.type === 'cancel') cancelledStages.add(e.stage);
     else if (e.type === 'buffer') buffers.set(e.stage, e.buffered);
     else if (e.type === 'collect') collected = e.collected;
     else if (e.type === 'sort') buffers.set(e.stage, e.items);
+    // flatMap: su stream interno queda pendiente y se vacía a medida que entrega cada elemento.
+    else if (e.type === 'flatMap') buffers.set(e.stage, e.outputs);
+    else if (e.type === 'flat-emit') buffers.set(e.stage, (buffers.get(e.stage) ?? []).filter((it) => it.id !== e.item.id));
     else if (e.type === 'reduce-init') accumulator = e.value;
     else if (e.type === 'reduce-first') accumulator = e.item.value;
     else if (e.type === 'accumulate') accumulator = e.after;
@@ -113,6 +128,7 @@ export function snapshotAt(trace: Trace, step: number): Snapshot {
     finished: current?.type === 'end',
     pending: definition.source.slice(pulled).map((value, k) => ({ id: pulled + k, value })),
     cancelled,
+    cancelledStages,
     token: current ? tokenFor(current) : null,
     buffers,
     collected,

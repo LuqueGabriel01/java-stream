@@ -22,22 +22,29 @@ export function describeEvent(event: TraceEvent, def: PipelineDefinition): strin
         : `${formatValue(event.item.value)} no cumple el predicado de ${opCode(event.stage)}: se descarta.`;
     case 'map':
       return `${opCode(event.stage)} transforma ${formatValue(event.input.value)} en ${formatValue(event.output.value)}.`;
+    case 'flatMap':
+      return event.outputs.length === 0
+        ? `${opCode(event.stage)} convierte ${formatValue(event.input.value)} en un stream vacío: de este elemento no sale nada.`
+        : `${opCode(event.stage)} convierte ${formatValue(event.input.value)} en un stream de ${event.outputs.length} ${event.outputs.length === 1 ? 'elemento' : 'elementos'}: ${formatList(event.outputs.map((o) => o.value))}.`;
+    case 'flat-emit':
+      return `flatMap entrega ${formatValue(event.item.value)} (${event.index + 1} de ${event.total}) al resto del pipeline.`;
     case 'peek':
       return `${opCode(event.stage)} ve ${formatValue(event.item.value)} e imprime "${event.printed}". El elemento sigue sin cambios.`;
     case 'consume':
       return `${def.terminal.code} consume ${formatValue(event.item.value)} e imprime "${event.printed}".`;
     case 'buffer':
-      return `sorted() guarda ${formatValue(event.item.value)}. No puede emitir nada hasta haber visto todos los elementos.`;
+      return `${opCode(event.stage)} guarda ${formatValue(event.item.value)}. No puede emitir nada hasta haber visto todos los elementos.`;
     case 'sort':
-      return `La fuente se ha agotado: sorted() ordena su buffer ${formatList(event.items.map((i) => i.value))} y empieza a emitir.`;
+      return `La fuente se ha agotado: ${opCode(event.stage)} ordena su buffer ${formatList(event.items.map((i) => i.value))} y empieza a emitir.`;
     case 'limit':
       return event.passed
         ? `${opCode(event.stage)} deja pasar ${formatValue(event.item.value)}. Quedan ${event.remaining}.`
         : `${opCode(event.stage)} ya alcanzó el máximo: descarta ${formatValue(event.item.value)}.`;
     case 'cancel':
-      return event.stage === -1
-        ? 'Cortocircuito: ya no se necesitan más elementos, la fuente deja de leer.'
-        : 'Cortocircuito: sorted() deja de emitir porque ya no se necesitan más elementos.';
+      if (event.stage === -1) return 'Cortocircuito: ya no se necesitan más elementos, la fuente deja de leer.';
+      return def.ops[event.stage]?.kind === 'flatMap'
+        ? `Cortocircuito: ${opCode(event.stage)} deja de entregar lo que le queda de su stream interno porque ya no se necesitan más elementos.`
+        : `Cortocircuito: ${opCode(event.stage)} deja de emitir porque ya no se necesitan más elementos.`;
     case 'collect':
       return `${def.terminal.code} añade ${formatValue(event.item.value)} al resultado.`;
     case 'reduce-init':

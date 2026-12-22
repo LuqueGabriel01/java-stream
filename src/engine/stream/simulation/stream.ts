@@ -52,6 +52,14 @@ export class SimStream {
     return this.with({ kind: 'map', code: `map(${lambda})`, mapper });
   }
 
+  /**
+   * `flatMap`: cada elemento se convierte en un stream interno (aquí, la lista de sus elementos)
+   * y todos ellos siguen por el pipeline, uno a uno.
+   */
+  flatMap(lambda: string, mapper: (v: Value) => readonly Value[]): SimStream {
+    return this.with({ kind: 'flatMap', code: `flatMap(${lambda})`, mapper });
+  }
+
   /** Operación intermedia que ejecuta un Consumer sobre cada elemento sin modificarlo. */
   peek(lambda: string, action: SimConsumer): SimStream {
     return this.with({ kind: 'peek', code: `peek(${lambda})`, action });

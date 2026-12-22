@@ -13,6 +13,10 @@ export function compact(events: readonly TraceEvent[]): string[] {
         return `filter ${e.item.value} ${e.passed ? 'ok' : 'x'}`;
       case 'map':
         return `map ${e.input.value}->${e.output.value}`;
+      case 'flatMap':
+        return `flatMap ${e.input.value}->[${e.outputs.map((o) => o.value).join(',')}]`;
+      case 'flat-emit':
+        return `emit ${e.item.value}`;
       case 'peek':
         return `peek ${e.item.value}: ${e.printed}`;
       case 'consume':
